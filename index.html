@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>StockPulse TH by Vovol</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ══ THEMES ══ */
+body.theme-dark{--bg:#0b0b0f;--bg2:#0f0f15;--bg3:#151520;--border:#1e1e2c;--border2:#2a2a3a;--text:#e2e2ec;--muted:#6b6b80;--faint:#3a3a50;--amber:#f59e0b;--green:#22c55e;--green-dim:#14532d;--red:#ef4444;--red-dim:#7f1d1d;--blue:#60a5fa;}
+body.theme-light{--bg:#f4f4f8;--bg2:#ffffff;--bg3:#eeeef4;--border:#d8d8e8;--border2:#c4c4d4;--text:#1a1a2e;--muted:#5a5a72;--faint:#9090aa;--amber:#d97706;--green:#16a34a;--green-dim:#dcfce7;--red:#dc2626;--red-dim:#fee2e2;--blue:#2563eb;}
+body.theme-blue{--bg:#0a0f1e;--bg2:#0d1428;--bg3:#111c35;--border:#1a2540;--border2:#243050;--text:#e0eaff;--muted:#6080b0;--faint:#304060;--amber:#f59e0b;--green:#22c55e;--green-dim:#14532d;--red:#ef4444;--red-dim:#7f1d1d;--blue:#60a5fa;}
+body.theme-green{--bg:#071410;--bg2:#0c1e18;--bg3:#112820;--border:#1a3528;--border2:#244535;--text:#d4f0e0;--muted:#5a9070;--faint:#2a5040;--amber:#10b981;--green:#34d399;--green-dim:#064e3b;--red:#f87171;--red-dim:#7f1d1d;--blue:#67e8f9;}
+body.theme-purple{--bg:#0d0a1a;--bg2:#120f22;--bg3:#18142e;--border:#241e3c;--border2:#302848;--text:#e8e0ff;--muted:#7060a0;--faint:#352850;--amber:#a78bfa;--green:#34d399;--green-dim:#064e3b;--red:#f87171;--red-dim:#7f1d1d;--blue:#818cf8;}
+body.theme-rose{--bg:#110810;--bg2:#1a0e18;--bg3:#221220;--border:#341828;--border2:#402030;--text:#f0d8e8;--muted:#906080;--faint:#503040;--amber:#fb7185;--green:#34d399;--green-dim:#064e3b;--red:#f43f5e;--red-dim:#881337;--blue:#60a5fa;}
+body.theme-mono{--bg:#0a0a0a;--bg2:#111111;--bg3:#1a1a1a;--border:#2a2a2a;--border2:#333333;--text:#e0e0e0;--muted:#707070;--faint:#404040;--amber:#ffffff;--green:#a0a0a0;--green-dim:#222222;--red:#888888;--red-dim:#222222;--blue:#c0c0c0;}
+
+:root{--mono:'IBM Plex Mono','Courier New',monospace;--sans:'Sarabun',system-ui,sans-serif;--topbar-h:50px;--bottomnav-h:66px;--fs-base:15px;--fs-sm:13px;--fs-xs:11px;--fs-lg:17px;--fs-xl:20px;}
+body.size-large{--fs-base:17px;--fs-sm:15px;--fs-xs:13px;--fs-lg:19px;--fs-xl:22px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:var(--fs-base);overflow:hidden}
+
+/* SETUP */
+#setup{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;overflow-y:auto}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:32px 28px;max-width:440px;width:100%}
+.s-logo{font-family:var(--mono);font-size:var(--fs-xl);color:var(--amber);font-weight:500;margin-bottom:4px}
+.s-sub{font-size:var(--fs-base);color:var(--muted);margin-bottom:24px;line-height:1.6}
+.s-lbl{font-size:var(--fs-xs);color:var(--muted);margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase}
+.s-inp{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:12px;font-size:var(--fs-base);font-family:var(--mono);outline:none;transition:border-color .2s;-webkit-appearance:none}
+.s-inp:focus{border-color:var(--amber)}
+.step{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+.sn{background:var(--amber);color:#000;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;margin-top:2px}
+.st{font-size:var(--fs-base);color:var(--muted);line-height:1.65}
+.st a{color:var(--blue);text-decoration:none}
+.st strong{color:var(--text)}
+.s-btn{width:100%;margin-top:14px;background:var(--amber);color:#000;border:none;border-radius:8px;padding:14px;font-size:var(--fs-lg);font-weight:600;cursor:pointer;font-family:var(--sans)}
+.s-btn:active{opacity:.8}
+.s-err{font-size:var(--fs-sm);color:var(--red);margin-top:8px;display:none}
+
+/* APP */
+#app{display:none;height:100vh;height:100dvh;flex-direction:column}
+
+/* Topbar */
+#topbar{display:flex;align-items:center;gap:8px;padding:0 14px;height:var(--topbar-h);border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;min-width:0}
+#tb-logo{font-family:var(--mono);font-size:var(--fs-base);color:var(--amber);font-weight:500;white-space:nowrap;flex-shrink:0;cursor:pointer}
+#tb-logo:hover{opacity:.8}
+#tb-sep{color:var(--faint);flex-shrink:0}
+#tb-sym{font-family:var(--mono);font-size:var(--fs-lg);color:var(--text);font-weight:500;white-space:nowrap;flex-shrink:0}
+#tb-price{font-family:var(--mono);font-size:var(--fs-base);color:var(--text);white-space:nowrap;flex-shrink:0}
+#tb-chg{font-family:var(--mono);font-size:var(--fs-xs);padding:3px 8px;border-radius:5px;display:none;font-weight:500;flex-shrink:0}
+.pos{background:var(--green-dim);color:var(--green)}
+.neg{background:var(--red-dim);color:var(--red)}
+#tb-mcap{font-size:var(--fs-xs);color:var(--muted);white-space:nowrap;flex-shrink:0;font-family:var(--mono)}
+#tb-right{margin-left:auto;display:flex;gap:5px;align-items:center;flex-shrink:0}
+.tb-btn{font-size:var(--fs-sm);color:var(--muted);background:none;border:1px solid var(--border2);border-radius:6px;padding:5px 9px;cursor:pointer;font-family:var(--sans);text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap;gap:4px}
+.tb-btn:active,.tb-btn:hover{color:var(--text);background:var(--bg3)}
+.tb-btn.active-mode{color:var(--amber);border-color:var(--amber)}
+
+/* Nav tabs */
+#nav-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;overflow-x:auto}
+#nav-tabs::-webkit-scrollbar{height:0}
+.nav-tab{padding:10px 16px;font-size:var(--fs-sm);font-weight:500;color:var(--muted);background:none;border:none;cursor:pointer;font-family:var(--sans);border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{color:var(--amber);border-bottom-color:var(--amber)}
+
+/* Body */
+#body{display:flex;flex:1;overflow:hidden}
+
+/* Sidebar */
+#sidebar{width:160px;flex-shrink:0;border-right:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column}
+#sb-hdr{padding:10px 12px 8px;border-bottom:1px solid var(--border);font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+#search-box{padding:8px 10px;border-bottom:1px solid var(--border);position:relative}
+#search-inp{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:7px 8px;font-size:var(--fs-sm);font-family:var(--sans);outline:none;-webkit-appearance:none}
+#search-inp:focus{border-color:var(--amber)}
+#search-inp::placeholder{color:var(--faint)}
+#search-results{position:absolute;left:10px;right:10px;top:calc(100% - 2px);background:var(--bg2);border:1px solid var(--border2);border-radius:0 0 8px 8px;z-index:50;display:none;max-height:200px;overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.sr-item{padding:8px 12px;cursor:pointer;font-size:var(--fs-sm);border-bottom:1px solid var(--border)}
+.sr-item:last-child{border-bottom:none}
+.sr-item:hover{background:var(--bg3)}
+.sr-sym{font-family:var(--mono);font-weight:500;color:var(--amber);margin-right:6px}
+.sr-name{color:var(--muted);font-size:var(--fs-xs)}
+#tk-list{flex:1;overflow-y:auto;padding:4px 0;-webkit-overflow-scrolling:touch}
+#tk-list::-webkit-scrollbar{width:3px}
+#tk-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.tk{display:flex;align-items:center;padding:10px 10px;cursor:pointer;border-left:2px solid transparent;min-height:44px;user-select:none}
+.tk:active,.tk:hover{background:var(--bg3)}
+.tk.active{background:var(--bg3);border-left-color:var(--amber)}
+.tk-sym{flex:1;font-family:var(--mono);font-size:var(--fs-base);font-weight:500;color:var(--text)}
+.tk-px{font-family:var(--mono);font-size:var(--fs-xs)}
+.tk-rm{border:none;background:none;color:var(--faint);font-size:17px;cursor:pointer;padding:0 3px;line-height:1;opacity:0;min-width:22px;text-align:center}
+.tk:hover .tk-rm{opacity:1}
+@media(hover:none){.tk-rm{opacity:.3}}
+
+/* Content */
+#content{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);min-width:0}
+#main-wrap{flex:1;overflow-y:auto;padding:16px 18px;-webkit-overflow-scrolling:touch}
+#main-wrap::-webkit-scrollbar{width:4px}
+#main-wrap::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:240px;gap:12px;color:var(--muted);font-size:var(--fs-lg);text-align:center;padding:20px;line-height:1.7}
+.spinner{width:24px;height:24px;border:2px solid var(--border2);border-top-color:var(--amber);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Profile cards */
+.prof-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.prof-company{display:flex;gap:12px;align-items:flex-start}
+.prof-logo{width:48px;height:48px;border-radius:10px;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;overflow:hidden}
+.prof-logo img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+.prof-name{font-size:var(--fs-xl);font-weight:600;color:var(--text);margin-bottom:2px}
+.prof-sub{font-size:var(--fs-sm);color:var(--muted)}
+.prof-desc{font-size:var(--fs-base);color:var(--muted);line-height:1.75;margin-top:10px}
+.wide-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:13px 14px;margin-bottom:10px}
+.wide-lbl{font-size:var(--fs-xs);color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.wide-val{font-size:var(--fs-base);color:var(--text);line-height:1.75}
+.wide-val.green{color:var(--green)}
+.wide-val.red{color:var(--red)}
+.wide-val.amber{color:var(--amber)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.two-col .wide-box{margin-bottom:0}
+.translating{opacity:.4;font-style:italic}
+
+/* News */
+.news-hdr{font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.refresh-btn{font-size:var(--fs-sm);color:var(--muted);background:none;border:1px solid var(--border2);border-radius:5px;padding:3px 10px;cursor:pointer;font-family:var(--sans)}
+.nc{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;background:var(--bg2)}
+.nc-meta{display:flex;gap:8px;margin-bottom:7px;align-items:center;flex-wrap:wrap}
+.nc-src{font-size:var(--fs-xs);font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:.05em}
+.nc-time{font-size:var(--fs-xs);color:var(--faint);font-family:var(--mono)}
+.nc-badge{font-size:var(--fs-xs);background:var(--bg3);border:1px solid var(--border2);color:var(--muted);padding:1px 6px;border-radius:4px;margin-left:auto}
+.nc-title{font-size:var(--fs-lg);font-weight:500;color:var(--text);line-height:1.5;margin-bottom:6px}
+.nc-sum{font-size:var(--fs-base);color:var(--muted);line-height:1.7}
+.nc-orig{font-size:var(--fs-sm);color:var(--faint);margin-top:8px;font-style:italic;line-height:1.5;display:none}
+.nc-toggle{font-size:var(--fs-sm);color:var(--blue);background:none;border:none;cursor:pointer;padding:0;margin-top:6px;font-family:var(--sans)}
+.nc-link{font-size:var(--fs-sm);color:var(--blue);text-decoration:none;margin-top:6px;display:inline-block}
+
+/* Earnings Calendar */
+.earn-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.earn-date{font-family:var(--mono);font-size:var(--fs-sm);color:var(--amber);min-width:85px}
+.earn-sym{font-family:var(--mono);font-size:var(--fs-base);font-weight:500;color:var(--text);min-width:55px}
+.earn-detail{font-size:var(--fs-sm);color:var(--muted);flex:1}
+.earn-eps{font-family:var(--mono);font-size:var(--fs-sm);text-align:right}
+
+/* Screener */
+.screener-filters{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+.filter-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.filter-row:last-child{margin-bottom:0}
+.filter-box label{display:block;font-size:var(--fs-xs);color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.filter-sel{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:7px;padding:8px 10px;font-size:var(--fs-sm);font-family:var(--sans);outline:none;cursor:pointer}
+.filter-btn{background:var(--amber);color:#000;border:none;border-radius:8px;padding:10px 20px;font-size:var(--fs-base);font-weight:600;cursor:pointer;font-family:var(--sans)}
+.screener-table{width:100%;border-collapse:collapse}
+.screener-table th{font-size:var(--fs-xs);color:var(--faint);text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg2)}
+.screener-table td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:var(--fs-sm)}
+.screener-table tr:hover td{background:var(--bg3);cursor:pointer}
+.screener-table .mono{font-family:var(--mono)}
+
+/* Compare */
+.compare-header{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.compare-sym-btn{background:var(--bg2);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:7px 14px;font-size:var(--fs-sm);font-family:var(--mono);cursor:pointer;display:flex;align-items:center;gap:6px}
+.compare-sym-btn .rm{color:var(--red);font-size:14px;margin-left:4px}
+.add-compare-btn{background:var(--bg3);border:1px dashed var(--border2);color:var(--muted);border-radius:8px;padding:7px 14px;font-size:var(--fs-sm);cursor:pointer;font-family:var(--sans)}
+.compare-grid{display:grid;gap:10px}
+.compare-col{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}
+.compare-col-sym{font-family:var(--mono);font-size:var(--fs-lg);font-weight:600;color:var(--amber);margin-bottom:4px}
+.compare-col-name{font-size:var(--fs-sm);color:var(--muted);margin-bottom:12px}
+.compare-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:var(--fs-sm)}
+.compare-row:last-child{border-bottom:none}
+.compare-row-lbl{color:var(--faint);font-size:var(--fs-xs);text-transform:uppercase}
+.compare-row-val{font-family:var(--mono);color:var(--text)}
+
+/* Bottom Nav */
+#bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bottomnav-h);background:var(--bg2);border-top:1px solid var(--border);z-index:50;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+#bn-inner{display:flex;align-items:stretch;min-width:max-content;height:100%}
+.bn-item{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 14px;cursor:pointer;border-bottom:2px solid transparent;min-width:68px;gap:2px;user-select:none}
+.bn-item:active{background:var(--bg3)}
+.bn-item.active{border-bottom-color:var(--amber)}
+.bn-sym{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--text)}
+.bn-px{font-family:var(--mono);font-size:10px}
+.bn-add{background:var(--amber);color:#000;border:none;border-radius:10px;width:40px;height:40px;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:500;flex-shrink:0;margin:auto 8px}
+
+/* Modals & Sheets */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.overlay.open{display:flex}
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:none;align-items:flex-end}
+.sheet-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:24px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto}
+.modal h2{font-size:var(--fs-lg);font-weight:500;margin-bottom:16px;color:var(--text)}
+.modal-x{float:right;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;padding-left:10px}
+.sheet-box{background:var(--bg2);border-radius:18px 18px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));width:100%}
+.sheet-box h3{font-size:var(--fs-lg);font-weight:500;margin-bottom:14px;color:var(--text)}
+.sheet-row{display:flex;gap:10px}
+.sheet-inp{flex:1;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:13px;font-size:17px;font-family:var(--mono);text-transform:uppercase;outline:none;-webkit-appearance:none}
+.sheet-inp::placeholder{text-transform:none;color:var(--faint)}
+.sheet-inp:focus{border-color:var(--amber)}
+.sheet-ok{background:var(--amber);color:#000;border:none;border-radius:10px;padding:13px 20px;font-size:var(--fs-lg);font-weight:600;cursor:pointer;font-family:var(--sans)}
+.sheet-cancel{margin-top:10px;width:100%;background:none;border:1px solid var(--border2);color:var(--muted);border-radius:10px;padding:12px;font-size:var(--fs-lg);cursor:pointer;font-family:var(--sans)}
+.del-confirm{width:100%;background:var(--red);color:#fff;border:none;border-radius:10px;padding:13px;font-size:var(--fs-lg);font-weight:600;cursor:pointer;font-family:var(--sans)}
+.m-sec{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.m-sec:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+
+/* Theme grid */
+.theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.theme-swatch{border-radius:8px;border:2px solid var(--border2);padding:8px 4px;cursor:pointer;text-align:center;font-size:11px;font-family:var(--sans);transition:border-color .15s}
+.theme-swatch.active{border-color:var(--amber)}
+.swatch-dot{width:20px;height:20px;border-radius:50%;margin:0 auto 4px}
+.size-btns{display:flex;gap:8px;margin-top:8px}
+.size-btn{flex:1;padding:10px;border-radius:8px;border:2px solid var(--border2);background:var(--bg3);color:var(--text);font-family:var(--sans);cursor:pointer;text-align:center}
+.size-btn.active{border-color:var(--amber);color:var(--amber)}
+
+/* About modal */
+.about-logo{font-family:var(--mono);font-size:24px;color:var(--amber);font-weight:500;margin-bottom:6px}
+.about-sub{font-size:var(--fs-sm);color:var(--muted);margin-bottom:18px}
+.about-section{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.about-section:last-child{border-bottom:none}
+.about-section h4{font-size:var(--fs-sm);font-weight:600;color:var(--text);margin-bottom:6px}
+.about-section p{font-size:var(--fs-sm);color:var(--muted);line-height:1.7}
+.disclaimer-box{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px}
+
+
+/* Stage badge */
+.stage-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:24px;font-size:var(--fs-base);font-weight:700;letter-spacing:.04em;margin-top:10px;border:1.5px solid transparent;cursor:pointer;transition:opacity .15s}
+.stage-badge:hover{opacity:.8}
+.stage-1{background:rgba(107,114,128,.15);color:#9ca3af;border-color:rgba(107,114,128,.3)}
+.stage-2{background:rgba(34,197,94,.12);color:#4ade80;border-color:rgba(34,197,94,.3)}
+.stage-3{background:rgba(245,158,11,.12);color:#fbbf24;border-color:rgba(245,158,11,.3)}
+.stage-4{background:rgba(239,68,68,.12);color:#f87171;border-color:rgba(239,68,68,.3)}
+
+/* News sentiment */
+.nc-sentiment{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;margin-left:auto;white-space:nowrap;flex-shrink:0}
+.sent-pos{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+.sent-neg{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.sent-neu{background:rgba(255,255,255,.08);color:#9ca3af;border:1px solid rgba(255,255,255,.15)}
+.disclaimer{font-size:var(--fs-xs);color:var(--faint);text-align:center;padding:8px 0 20px}
+
+/* RESPONSIVE */
+@media(max-width:599px){
+  #sidebar{display:none}
+  #bottom-nav{display:flex}
+  #app{padding-bottom:var(--bottomnav-h)}
+  #tb-logo{display:none}
+  #tb-sep{display:none}
+  #main-wrap{padding:12px}
+  .filter-row{grid-template-columns:1fr 1fr}
+  .two-col{grid-template-columns:1fr}
+  #link-tv{display:none!important}
+}
+@media(min-width:600px) and (max-width:1023px){
+  #sidebar{width:145px}
+  #main-wrap{padding:14px 16px}
+}
+@media(min-width:1200px){
+  #sidebar{width:180px}
+  #main-wrap{padding:18px 24px}
+}
+</style>
+</head>
+<body class="theme-dark">
+
+<!-- SETUP -->
+<div id="setup">
+  <div class="sc">
+    <div class="s-logo">◈ StockPulse TH</div>
+    <div class="s-sub">ดูข้อมูลหุ้น US เป็นภาษาไทย — ฟรี 100% โดย Vovol</div>
+    <div class="step"><div class="sn">1</div><div class="st">ไปที่ <a href="https://finnhub.io" target="_blank"><strong>finnhub.io</strong></a> → กด <strong>"Get free API key"</strong> → สมัคร email → ยืนยัน email</div></div>
+    <div class="step"><div class="sn">2</div><div class="st">เข้า Dashboard → copy <strong>API Key</strong> มาวางด้านล่าง</div></div>
+    <div class="step"><div class="sn">3</div><div class="st">กด <strong>เริ่มใช้งาน</strong> จากนั้นกด ⚙ → Copy ลิงก์ส่วนตัว → bookmark ไว้</div></div>
+    <div class="s-lbl">Finnhub API Key</div>
+    <input class="s-inp" id="s-key" type="password" placeholder="xxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+    <div class="s-err" id="s-err">API Key ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง</div>
+    <button class="s-btn" onclick="saveKey()">เริ่มใช้งาน →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="topbar">
+    <span id="tb-logo">◈ StockPulse TH</span>
+    <span id="tb-sep">|</span>
+    <span id="tb-sym" style="color:var(--faint)">—</span>
+    <span id="tb-price"></span>
+    <span id="tb-chg"></span>
+    <span id="tb-mcap"></span>
+    <div id="tb-right">
+      <a id="link-tv" class="tb-btn" href="#" target="_blank" style="display:none">Chart ↗</a>
+      <button class="tb-btn" onclick="setMode('compare')" id="btn-compare">⇄ Compare</button>
+      <button class="tb-btn" onclick="setMode('screener')" id="btn-screener">🔍 Screener</button>
+      <button class="tb-btn" onclick="setMode('earnings')" id="btn-earnings">📅 Earnings</button>
+      <button class="tb-btn" onclick="openSettings()">⚙</button>
+    </div>
+  </div>
+
+  <div id="body">
+    <div id="sidebar">
+      <div id="sb-hdr">Watchlist</div>
+      <div id="search-box">
+        <input id="search-inp" placeholder="🔍 ค้นหาหุ้น...">
+        <div id="search-results"></div>
+      </div>
+      <div id="tk-list"></div>
+    </div>
+    <div id="content">
+      <div id="main-wrap">
+        <div class="state">เพิ่มหุ้นใน Watchlist<br>หรือค้นหาด้วยชื่อบริษัท</div>
+      </div>
+    </div>
+  </div>
+  <div id="bottom-nav"><div id="bn-inner"></div></div>
+</div>
+
+<!-- Add Sheet -->
+<div id="add-sheet" class="sheet-overlay" onclick="if(event.target===this)closeAddSheet()">
+  <div class="sheet-box">
+    <h3>เพิ่มหุ้น / Crypto / ทอง</h3>
+    <div class="sheet-row">
+      <input id="add-sheet-inp" class="sheet-inp" placeholder="เช่น AAPL, BTC, XAU, SET">
+      <button class="sheet-ok" onclick="addTickerMobile()">เพิ่ม</button>
+    </div>
+    <div id="add-sheet-results" style="margin-top:10px"></div>
+    <button class="sheet-cancel" onclick="closeAddSheet()">ยกเลิก</button>
+  </div>
+</div>
+
+<!-- Delete Sheet -->
+<div id="del-sheet" class="sheet-overlay" onclick="if(event.target===this)closeDelSheet()">
+  <div class="sheet-box">
+    <div id="del-title" style="font-size:var(--fs-lg);font-weight:500;margin-bottom:6px;color:var(--text)">ลบหุ้น</div>
+    <div id="del-desc" style="font-size:var(--fs-base);color:var(--muted);margin-bottom:16px"></div>
+    <button class="del-confirm" onclick="confirmDelete()">ลบออก</button>
+    <button class="sheet-cancel" onclick="closeDelSheet()">ยกเลิก</button>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="modal-settings" class="overlay" onclick="if(event.target===this)closeSettings()">
+  <div class="modal" style="max-width:480px">
+    <button class="modal-x" onclick="closeSettings()">×</button>
+    <h2>⚙ ตั้งค่า</h2>
+    <div class="m-sec">
+      <div class="s-lbl">ธีมสี</div>
+      <div class="theme-grid" id="theme-grid"></div>
+    </div>
+    <div class="m-sec">
+      <div class="s-lbl">ขนาดตัวอักษร</div>
+      <div class="size-btns">
+        <button class="size-btn active" id="sz-normal" onclick="setSize('normal')" style="font-size:14px">ปกติ</button>
+        <button class="size-btn" id="sz-large" onclick="setSize('large')" style="font-size:17px">ใหญ่</button>
+      </div>
+    </div>
+    <div class="m-sec">
+      <div class="s-lbl">Finnhub API Key</div>
+      <input class="s-inp" id="modal-key" type="password" placeholder="xxxxxxxxxxxxxxxxxxxxxxxx" style="margin-top:6px">
+      <div style="font-size:var(--fs-sm);color:var(--muted);margin-top:8px"><a href="https://finnhub.io" target="_blank" style="color:var(--blue);text-decoration:none">รับ key ฟรีที่ finnhub.io →</a></div>
+      <button class="s-btn" onclick="saveFromModal()" style="margin-top:12px">บันทึก Key</button>
+    </div>
+    <div class="m-sec">
+      <div class="s-lbl">Anthropic API Key (สำหรับ AI วิเคราะห์หุ้น) — ไม่บังคับ</div>
+      <input class="s-inp" id="modal-ant-key" type="password" placeholder="sk-ant-api03-..." style="margin-top:6px">
+      <div style="font-size:var(--fs-sm);color:var(--muted);margin-top:6px;line-height:1.6">
+        ถ้ามี key นี้ โปรไฟล์หุ้นจะใช้ AI วิเคราะห์แบบ real-time แทนข้อมูล static<br>
+        <a href="https://console.anthropic.com/keys" target="_blank" style="color:var(--blue);text-decoration:none">รับ key ฟรี $5 credit ที่ console.anthropic.com →</a>
+      </div>
+      <button class="s-btn" onclick="saveAntKey()" style="margin-top:10px">บันทึก Anthropic Key</button>
+      <div id="ant-key-status" style="font-size:12px;color:var(--green);margin-top:6px;display:none">✓ AI Mode เปิดใช้งานแล้ว</div>
+    </div>
+    <div class="m-sec">
+      <div class="s-lbl">ลิงก์ส่วนตัว — เปิดไม่ต้องใส่ key อีก</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="p-link" class="s-inp" type="text" readonly style="font-size:var(--fs-xs);color:var(--muted);padding:8px 10px;cursor:pointer" onclick="this.select()">
+        <button id="copy-btn" onclick="copyLink()" style="background:var(--bg3);border:1px solid var(--border2);color:var(--amber);border-radius:6px;padding:8px 14px;cursor:pointer;font-family:var(--sans);font-size:var(--fs-sm);white-space:nowrap">Copy</button>
+      </div>
+      <div style="font-size:var(--fs-xs);color:var(--faint);margin-top:6px">⚠️ มี key ในลิงก์ — ส่งให้เฉพาะคนที่ไว้ใจ</div>
+    </div>
+    <div class="m-sec" style="padding-top:18px">
+      <button onclick="closeSettings();openAbout();" style="width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:12px;font-size:var(--fs-base);cursor:pointer;font-family:var(--sans);display:flex;align-items:center;justify-content:center;gap:8px">
+        ℹ️ เกี่ยวกับ StockPulse TH (About)
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- About Modal -->
+<div id="modal-about" class="overlay" onclick="if(event.target===this)closeAbout()">
+  <div class="modal" style="max-width:480px">
+    <button class="modal-x" onclick="closeAbout()">×</button>
+    <div class="about-logo">◈ StockPulse TH</div>
+    <div class="about-sub">เวอร์ชัน 2.0 · พัฒนาโดย Vovol</div>
+    <div class="about-section">
+      <h4>🇹🇭 เกี่ยวกับ</h4>
+      <p>StockPulse TH คือแพลตฟอร์มดูข้อมูลหุ้น US สำหรับนักลงทุนไทย รวมข่าวล่าสุด ราคา โปรไฟล์หุ้น Earnings Calendar และ Screener แปลเป็นภาษาไทยอัตโนมัติ ใช้งานได้ฟรี</p>
+    </div>
+    <div class="about-section">
+      <h4>🇬🇧 About</h4>
+      <p>StockPulse TH is a US stock information platform for Thai investors — featuring real-time news, prices, stock profiles, Earnings Calendar, and Screener, all translated into Thai automatically. Free to use.</p>
+    </div>
+    <div class="about-section">
+      <h4>📊 แหล่งข้อมูล</h4>
+      <p>ข้อมูลราคาและข่าวจาก <strong>Finnhub</strong> · กราฟจาก <strong>Finviz</strong> · แปลภาษาโดย <strong>Google Translate</strong></p>
+    </div>
+    <div class="disclaimer-box">
+      ⚠️ <strong>ข้อจำกัดความรับผิดชอบ</strong><br>
+      ข้อมูลทั้งหมดในเว็บนี้มีไว้เพื่อการศึกษาและอ้างอิงเท่านั้น <strong>ไม่ใช่คำแนะนำการลงทุน</strong> ผู้พัฒนา (Vovol) ไม่รับผิดชอบต่อการตัดสินใจลงทุนใดๆ ที่เกิดจากการใช้ข้อมูลในเว็บนี้<br><br>
+      ⚠️ <strong>Disclaimer</strong><br>
+      All information on this website is for educational and reference purposes only. It does <strong>not constitute investment advice</strong>. The developer (Vovol) is not responsible for any investment decisions made based on information from this platform. Use at your own risk.<br><br>
+      🚫 <strong>ห้ามนำไปใช้เชิงพาณิชย์</strong> โดยไม่ได้รับอนุญาต · Not for commercial use without permission.
+    </div>
+    <div style="text-align:center;margin-top:16px;font-size:var(--fs-xs);color:var(--faint)">Made with ❤️ by Vovol · stock-th-news.netlify.app</div>
+  </div>
+</div>
+
+<script>
+const CACHE_TTL=15*60*1000;
+
+// URL key
+function getUrlKey(){return new URLSearchParams(window.location.hash.slice(1)).get('key')||'';}
+const urlKey=getUrlKey();
+if(urlKey&&urlKey.length>=10){localStorage.setItem('spth_key',urlKey);history.replaceState(null,'',location.pathname+'#key='+urlKey);}
+
+let API_KEY=localStorage.getItem('spth_key')||'';
+let ANT_KEY=localStorage.getItem('spth_ant_key')||'';
+
+// Migrate old watchlist
+function loadTickers(){
+  const keys=['spth_tickers_v1','spth_tickers4','spth_tickers3','spth_tickers2','spth_tickers'];
+  for(const k of keys){const v=localStorage.getItem(k);if(v){try{const a=JSON.parse(v);if(a&&a.length){localStorage.setItem('spth_tickers_v1',v);return a;}}catch{}}}
+  return[];
+}
+let tickers=loadTickers();
+let selected=null,cache={},pendingDelete=null,pressTimer=null;
+let curMode='stock'; // stock | earnings | screener | compare
+let compareList=[];
+
+// Themes
+const THEMES=[
+  {id:'dark',name:'Dark',dot:'#0f0f15',accent:'#f59e0b'},
+  {id:'light',name:'Light',dot:'#ffffff',accent:'#d97706'},
+  {id:'blue',name:'Blue',dot:'#0d1428',accent:'#60a5fa'},
+  {id:'green',name:'Green',dot:'#0c1e18',accent:'#10b981'},
+  {id:'purple',name:'Purple',dot:'#120f22',accent:'#a78bfa'},
+  {id:'rose',name:'Rose',dot:'#1a0e18',accent:'#fb7185'},
+  {id:'mono',name:'Mono',dot:'#111111',accent:'#ffffff'},
+];
+let curTheme=localStorage.getItem('spth_theme')||'dark';
+let curSize=localStorage.getItem('spth_size')||'normal';
+
+function buildThemeGrid(){
+  const g=document.getElementById('theme-grid');
+  if(!g)return;
+  g.innerHTML=THEMES.map(t=>`
+    <div class="theme-swatch ${t.id===curTheme?'active':''}" id="sw-${t.id}" onclick="setTheme('${t.id}')" style="background:${t.dot}">
+      <div class="swatch-dot" style="background:${t.accent}"></div>
+      <span style="color:${t.accent};font-size:10px">${t.name}</span>
+    </div>`).join('');
+}
+function applyTheme(t){document.body.className=`theme-${t}${curSize==='large'?' size-large':''}`;document.querySelectorAll('.theme-swatch').forEach(b=>b.classList.remove('active'));const el=document.getElementById(`sw-${t}`);if(el)el.classList.add('active');}
+function applySize(s){document.body.className=`theme-${curTheme}${s==='large'?' size-large':''}`;document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('active'));const el=document.getElementById(`sz-${s}`);if(el)el.classList.add('active');}
+function setTheme(t){curTheme=t;localStorage.setItem('spth_theme',t);applyTheme(t);}
+function setSize(s){curSize=s;localStorage.setItem('spth_size',s);applySize(s);}
+
+window.addEventListener('load',()=>{applyTheme(curTheme);applySize(curSize);if(API_KEY)showApp();else showSetup();});
+function showSetup(){document.getElementById('setup').style.display='flex';document.getElementById('app').style.display='none';}
+function showApp(){document.getElementById('setup').style.display='none';document.getElementById('app').style.display='flex';renderSidebar();renderBottomNav();if(tickers.length)pick(tickers[0]);}
+
+// Key
+async function saveKey(){
+  const k=document.getElementById('s-key').value.trim();
+  if(!k||k.length<10){document.getElementById('s-err').style.display='block';return;}
+  try{const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=AAPL&token=${k}`);const d=await r.json();if(d.error||!d.c)throw new Error();}
+  catch{document.getElementById('s-err').style.display='block';return;}
+  API_KEY=k;localStorage.setItem('spth_key',k);showApp();
+}
+function saveAntKey(){
+  const k=document.getElementById('modal-ant-key').value.trim();
+  if(k&&k.startsWith('sk-ant-')){
+    ANT_KEY=k;localStorage.setItem('spth_ant_key',k);
+    document.getElementById('ant-key-status').style.display='block';
+    setTimeout(()=>{document.getElementById('ant-key-status').style.display='none';},3000);
+  }
+}
+
+// ── AI Knowledge Base (Anthropic API real-time) ──
+async function fetchAIProfile(sym, profName, industry, newsHeadlines){
+  if(!ANT_KEY) return null;
+  try{
+    const prompt = `You are a stock analyst. Analyze ${sym} (${profName||sym}, ${industry||'Tech'}) concisely in Thai language.
+Based on these recent news headlines: ${newsHeadlines.slice(0,5).join(' | ')}
+
+Reply ONLY with this JSON (no markdown, no extra text):
+{
+  "ceo": "ชื่อ CEO + ประวัติสั้นๆ และผลงานเด่น/จุดด้อย 1-2 ประโยค",
+  "strength": "จุดแข็งและสินค้าที่เด่น 2-3 ประโยค",
+  "risk": "ความเสี่ยงธุรกิจหลัก 2-3 ประโยค",
+  "moat": "คูเมืองหรือข้อได้เปรียบที่ยั่งยืน 1-2 ประโยค",
+  "partner": "พันธมิตรและลูกค้าหลัก",
+  "cycle": "อยู่ใน Business Cycle ช่วงไหน (Growth/Mature/Decline) และเหตุผล",
+  "trend": "เทรนด์อนาคตที่เกี่ยวข้อง 1-2 ประโยค",
+  "event": "อีเวนต์สำคัญที่กำลังจะมา เช่น Earnings, Product Launch"
+}`;
+    const r = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':ANT_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:800,messages:[{role:'user',content:prompt}]})
+    });
+    const d = await r.json();
+    const txt = d.content&&d.content[0]&&d.content[0].text||'';
+    const m = txt.match(/\{[\s\S]*\}/);
+    if(m) return JSON.parse(m[0]);
+  }catch(e){console.log('AI KB error:',e);}
+  return null;
+}
+
+function openSettings(){buildThemeGrid();document.getElementById('modal-key').value=API_KEY;
+  document.getElementById('modal-ant-key').value=ANT_KEY;
+  if(ANT_KEY) document.getElementById('ant-key-status').style.display='block';document.getElementById('p-link').value=`${location.origin}${location.pathname}#key=${API_KEY}`;document.getElementById('modal-settings').classList.add('open');}
+function closeSettings(){document.getElementById('modal-settings').classList.remove('open');}
+async function saveFromModal(){const k=document.getElementById('modal-key').value.trim();if(k&&k.length>=10){API_KEY=k;localStorage.setItem('spth_key',k);cache={};}closeSettings();}
+function copyLink(){const el=document.getElementById('p-link');el.select();navigator.clipboard.writeText(el.value).then(()=>{const b=document.getElementById('copy-btn');b.textContent='✓ Copied!';b.style.color='var(--green)';setTimeout(()=>{b.textContent='Copy';b.style.color='var(--amber)';},2000);}).catch(()=>{el.select();document.execCommand('copy');});}
+
+function openStageInfo(){document.getElementById('modal-stage').classList.add('open');}
+function closeStageInfo(){document.getElementById('modal-stage').classList.remove('open');}
+function openAbout(){document.getElementById('modal-about').classList.add('open');}
+function closeAbout(){document.getElementById('modal-about').classList.remove('open');}
+
+// Mode
+function setMode(m){
+  curMode=m;
+  document.querySelectorAll('#tb-right .tb-btn').forEach(b=>b.classList.remove('active-mode'));
+  const btnMap={compare:'btn-compare',screener:'btn-screener',earnings:'btn-earnings'};
+  if(btnMap[m])document.getElementById(btnMap[m]).classList.add('active-mode');
+  if(m==='earnings')renderEarnings();
+  else if(m==='screener')renderScreener();
+  else if(m==='compare')renderCompare();
+}
+
+// Stock DB (for search)
+const STOCK_DB=[
+  {s:'NVDA',n:'NVIDIA Corporation'},{s:'AAPL',n:'Apple Inc.'},{s:'MSFT',n:'Microsoft Corporation'},
+  {s:'GOOGL',n:'Alphabet Inc.'},{s:'AMZN',n:'Amazon.com Inc.'},{s:'META',n:'Meta Platforms Inc.'},
+  {s:'TSLA',n:'Tesla Inc.'},{s:'PLTR',n:'Palantir Technologies'},{s:'NBIS',n:'Nebius Group'},
+  {s:'OKLO',n:'Oklo Inc.'},{s:'NNE',n:'Nano Nuclear Energy'},{s:'UUUU',n:'Energy Fuels Inc.'},
+  {s:'AMD',n:'Advanced Micro Devices'},{s:'INTC',n:'Intel Corporation'},{s:'TSM',n:'Taiwan Semiconductor'},
+  {s:'ASML',n:'ASML Holding'},{s:'QCOM',n:'Qualcomm Inc.'},{s:'AVGO',n:'Broadcom Inc.'},
+  {s:'ARM',n:'Arm Holdings'},{s:'MU',n:'Micron Technology'},{s:'SMCI',n:'Super Micro Computer'},
+  {s:'CRM',n:'Salesforce Inc.'},{s:'ORCL',n:'Oracle Corporation'},{s:'SNOW',n:'Snowflake Inc.'},
+  {s:'NET',n:'Cloudflare Inc.'},{s:'SHOP',n:'Shopify Inc.'},{s:'PYPL',n:'PayPal Holdings'},
+  {s:'V',n:'Visa Inc.'},{s:'MA',n:'Mastercard Inc.'},{s:'JPM',n:'JPMorgan Chase'},
+  {s:'BAC',n:'Bank of America'},{s:'GS',n:'Goldman Sachs'},{s:'BRK.B',n:'Berkshire Hathaway'},
+  {s:'JNJ',n:'Johnson & Johnson'},{s:'PFE',n:'Pfizer Inc.'},{s:'LLY',n:'Eli Lilly'},
+  {s:'XOM',n:'Exxon Mobil'},{s:'NEE',n:'NextEra Energy'},{s:'DIS',n:'Walt Disney Co.'},
+  {s:'NFLX',n:'Netflix Inc.'},{s:'UBER',n:'Uber Technologies'},{s:'ABNB',n:'Airbnb Inc.'},
+  {s:'COIN',n:'Coinbase Global'},{s:'MSTR',n:'MicroStrategy'},{s:'RKLB',n:'Rocket Lab USA'},
+  {s:'ASTS',n:'AST SpaceMobile'},{s:'IONQ',n:'IonQ Inc.'},{s:'MRAM',n:'Everspin Technologies'},
+  {s:'LPKFF',n:'LPK International'},{s:'RGTI',n:'Rigetti Computing'},
+  // Crypto (via Finnhub BINANCE symbols)
+  {s:'BINANCE:BTCUSDT',n:'Bitcoin (BTC)'},{s:'BINANCE:ETHUSDT',n:'Ethereum (ETH)'},
+  {s:'BINANCE:SOLUSDT',n:'Solana (SOL)'},{s:'BINANCE:BNBUSDT',n:'BNB'},
+  {s:'BINANCE:XRPUSDT',n:'XRP'},{s:'BINANCE:DOGEUSDT',n:'Dogecoin (DOGE)'},
+  // Gold & commodities
+  {s:'OANDA:XAUUSD',n:'ทองคำ (Gold / XAU/USD)'},{s:'OANDA:XAGUSD',n:'เงิน (Silver / XAG/USD)'},
+  {s:'TVC:USOIL',n:'น้ำมัน WTI (Oil)'},{s:'TVC:DXY',n:'Dollar Index (DXY)'},
+  // Thai stocks (via SET on Finnhub)
+  {s:'SET:PTT',n:'PTT ปตท.'},{s:'SET:SCB',n:'SCB ไทยพาณิชย์'},
+  {s:'SET:AOT',n:'AOT ท่าอากาศยาน'},{s:'SET:CPALL',n:'CPALL เซเว่นอีเลฟเว่น'},
+  {s:'SET:KBANK',n:'KBANK กสิกรไทย'},{s:'SET:BBL',n:'BBL กรุงเทพ'},
+];
+
+function searchStocks(q){
+  if(!q||q.length<1)return[];
+  const ql=q.toLowerCase();
+  return STOCK_DB.filter(x=>x.s.toLowerCase().replace('binance:','').replace('oanda:','').replace('set:','').startsWith(ql)||x.n.toLowerCase().includes(ql)||x.s.toLowerCase().includes(ql)).slice(0,7);
+}
+
+// Search setup
+const searchInp=document.getElementById('search-inp');
+const searchRes=document.getElementById('search-results');
+searchInp.addEventListener('input',()=>{
+  const q=searchInp.value.trim(),results=searchStocks(q);
+  if(!results.length||!q){searchRes.style.display='none';return;}
+  searchRes.style.display='block';
+  searchRes.innerHTML=results.map(r=>`<div class="sr-item" onclick="pickFromSearch('${r.s}')"><span class="sr-sym">${r.s.split(':').pop()}</span><span class="sr-name">${r.n}</span></div>`).join('');
+});
+searchInp.addEventListener('keydown',e=>{if(e.key==='Enter'){const q=searchInp.value.trim();if(q){const r=searchStocks(q);if(r.length)pickFromSearch(r[0].s);else pickFromSearch(q.toUpperCase());}}if(e.key==='Escape'){searchRes.style.display='none';searchInp.value='';}});
+document.addEventListener('click',e=>{if(!e.target.closest('#search-box'))searchRes.style.display='none';});
+
+function pickFromSearch(sym){searchInp.value='';searchRes.style.display='none';if(!tickers.includes(sym)){tickers.push(sym);saveTickers();renderSidebar();renderBottomNav();}pick(sym);}
+
+// Mobile add
+const addSheetInp=document.getElementById('add-sheet-inp');
+addSheetInp.addEventListener('input',()=>{
+  const q=addSheetInp.value.trim(),results=searchStocks(q);
+  const box=document.getElementById('add-sheet-results');
+  if(!results.length||!q){box.innerHTML='';return;}
+  box.innerHTML=results.map(r=>`<div class="sr-item" onclick="pickFromSearchMobile('${r.s}')" style="padding:10px 4px;border-bottom:1px solid var(--border)"><span class="sr-sym">${r.s.split(':').pop()}</span> <span class="sr-name">${r.n}</span></div>`).join('');
+});
+addSheetInp.addEventListener('keydown',e=>{if(e.key==='Enter'){const q=addSheetInp.value.trim();if(q){const r=searchStocks(q);pickFromSearchMobile(r.length?r[0].s:q.toUpperCase());}}});
+
+function addTickerMobile(){const q=addSheetInp.value.trim();if(q){const r=searchStocks(q);pickFromSearchMobile(r.length?r[0].s:q.toUpperCase());}}
+function pickFromSearchMobile(sym){addSheetInp.value='';document.getElementById('add-sheet-results').innerHTML='';closeAddSheet();if(!tickers.includes(sym)){tickers.push(sym);saveTickers();renderSidebar();renderBottomNav();}pick(sym);}
+function openAddSheet(){document.getElementById('add-sheet').classList.add('open');setTimeout(()=>addSheetInp.focus(),150);}
+function closeAddSheet(){document.getElementById('add-sheet').classList.remove('open');addSheetInp.value='';document.getElementById('add-sheet-results').innerHTML='';}
+
+// Tickers
+function saveTickers(){localStorage.setItem('spth_tickers_v1',JSON.stringify(tickers));}
+function rmTicker(t){
+  tickers=tickers.filter(x=>x!==t);delete cache[t];
+  if(selected===t)selected=tickers[0]||null;
+  saveTickers();renderSidebar();renderBottomNav();
+  if(selected)pick(selected);
+  else{updateTopbar(null,null);document.getElementById('main-wrap').innerHTML='<div class="state">เพิ่มหุ้นใน Watchlist<br>หรือค้นหาด้วยชื่อบริษัท</div>';}
+}
+function startPress(t){pressTimer=setTimeout(()=>{pendingDelete=t;document.getElementById('del-title').textContent='ลบ '+t.split(':').pop();document.getElementById('del-desc').textContent='ต้องการลบ '+t.split(':').pop()+' ออกจาก Watchlist?';document.getElementById('del-sheet').classList.add('open');},600);}
+function cancelPress(){if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}}
+function closeDelSheet(){document.getElementById('del-sheet').classList.remove('open');pendingDelete=null;}
+function confirmDelete(){if(pendingDelete)rmTicker(pendingDelete);closeDelSheet();}
+
+// Sidebar
+function renderSidebar(){
+  if(!tickers.length){document.getElementById('tk-list').innerHTML='<div style="padding:14px 12px;font-size:var(--fs-sm);color:var(--faint);line-height:1.7">ค้นหาหุ้นด้านบน<br>แล้วกดเพื่อเพิ่ม</div>';return;}
+  document.getElementById('tk-list').innerHTML=tickers.map(t=>{
+    const sym=t.split(':').pop();
+    const c=cache[t],p=c&&c.price;
+    const pxTxt=p&&p.c?`$${p.c.toFixed(2)}`:'';
+    const pct=p&&p.c&&p.pc?((p.c-p.pc)/p.pc*100):null;
+    const col=pct===null?'var(--muted)':(pct>=0?'var(--green)':'var(--red)');
+    return`<div class="tk ${t===selected?'active':''}" onclick="pick('${t}')" onmousedown="startPress('${t}')" onmouseup="cancelPress()" onmouseleave="cancelPress()" ontouchstart="startPress('${t}')" ontouchend="cancelPress()" ontouchcancel="cancelPress()">
+      <span class="tk-sym">${sym}</span><span class="tk-px" style="color:${col}">${pxTxt}</span>
+      <button class="tk-rm" onclick="event.stopPropagation();rmTicker('${t}')">×</button>
+    </div>`;
+  }).join('');
+}
+
+function renderBottomNav(){
+  if(!tickers.length){document.getElementById('bn-inner').innerHTML=`<div style="display:flex;align-items:center;padding:0 14px;color:var(--faint);font-size:var(--fs-sm);flex:1">กด + เพื่อเพิ่ม</div><button class="bn-add" onclick="openAddSheet()">+</button>`;return;}
+  document.getElementById('bn-inner').innerHTML=tickers.map(t=>{
+    const sym=t.split(':').pop();
+    const c=cache[t],p=c&&c.price;
+    const pct=p&&p.c&&p.pc?((p.c-p.pc)/p.pc*100):null;
+    const col=pct===null?'var(--muted)':(pct>=0?'var(--green)':'var(--red)');
+    return`<div class="bn-item ${t===selected?'active':''}" onclick="pick('${t}')" onmousedown="startPress('${t}')" onmouseup="cancelPress()" onmouseleave="cancelPress()" ontouchstart="startPress('${t}')" ontouchend="cancelPress()" ontouchcancel="cancelPress()">
+      <span class="bn-sym">${sym}</span><span class="bn-px" style="color:${col}">${p&&p.c?`$${p.c.toFixed(2)}`:'—'}</span>
+    </div>`;
+  }).join('')+`<button class="bn-add" onclick="openAddSheet()">+</button>`;
+}
+
+// Topbar
+function updateTopbar(sym,data){
+  const displaySym=sym?sym.split(':').pop():'—';
+  document.getElementById('tb-sym').textContent=displaySym;
+  document.getElementById('tb-sym').style.color=sym?'var(--text)':'var(--faint)';
+  const prEl=document.getElementById('tb-price'),chEl=document.getElementById('tb-chg'),mcEl=document.getElementById('tb-mcap'),tv=document.getElementById('link-tv');
+  if(sym){tv.href=`https://www.tradingview.com/chart/?symbol=${sym.replace('BINANCE:','BINANCE:').replace('OANDA:','OANDA:').replace('TVC:','TVC:')}&interval=D`;tv.style.display='inline-flex';}else{tv.style.display='none';}
+  if(data&&data.price&&data.price.c){
+    prEl.textContent=`$${data.price.c.toFixed(2)}`;
+    const pct=data.price.pc?((data.price.c-data.price.pc)/data.price.pc*100).toFixed(2):null;
+    if(pct){const pos=parseFloat(pct)>=0;chEl.textContent=`${pos?'+':''}${pct}%`;chEl.className=pos?'pos':'neg';chEl.style.display='inline';}
+    else chEl.style.display='none';
+    const mc=data.profile&&data.profile.marketCapitalization;
+    mcEl.textContent=mc?`· ${fmtMcap(mc*1e6)}`:'';
+  }else{prEl.textContent='';chEl.style.display='none';mcEl.textContent='';}
+}
+
+// Helpers
+function fmtMcap(v){if(!v)return'—';if(v>=1e12)return`$${(v/1e12).toFixed(2)}T`;if(v>=1e9)return`$${(v/1e9).toFixed(1)}B`;return`$${(v/1e6).toFixed(0)}M`;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fv(v,fmt){return v!=null&&v!==''?fmt(v):'—';}
+function timeAgo(ts){const d=Math.floor((Date.now()-ts*1000)/60000);if(d<60)return`${d}m ago`;if(d<1440)return`${Math.floor(d/60)}h ago`;return`${Math.floor(d/1440)}d ago`;}
+async function translateTH(text){if(!text||!text.trim())return text;try{const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=th&dt=t&q=${encodeURIComponent(text)}`);const d=await r.json();return d[0].map(x=>x[0]).join('');}catch{return text;}}
+
+// Fetch
+function isFresh(t){return cache[t]&&(Date.now()-cache[t].ts<CACHE_TTL);}
+async function fetchAll(sym){
+  const to=new Date().toISOString().slice(0,10);
+  const from=new Date(Date.now()-7*86400000).toISOString().slice(0,10);
+  const [qr,nr]=await Promise.all([
+    fetch(`https://finnhub.io/api/v1/quote?symbol=${sym}&token=${API_KEY}`),
+    fetch(`https://finnhub.io/api/v1/company-news?symbol=${sym}&from=${from}&to=${to}&token=${API_KEY}`)
+  ]);
+  const [price,news]=await Promise.all([qr.json(),nr.json()]);
+  if(!price||!price.c)throw new Error('no price');
+  let profile={},financials={};
+  try{const r=await fetch(`https://finnhub.io/api/v1/stock/profile2?symbol=${sym}&token=${API_KEY}`);profile=await r.json()||{};}catch{}
+  try{const r=await fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${sym}&metric=all&token=${API_KEY}`);const d=await r.json();financials=(d&&d.metric)||{};}catch{}
+  return{price,news:(news||[]).slice(0,8),profile,financials,ts:Date.now()};
+}
+
+// Knowledge Base
+const KB={
+  NVDA:{strength:'ชิป GPU H100/H200/Blackwell คือ "ทอง" ของยุค AI · CUDA platform ที่นักพัฒนา AI กว่า 4 ล้านคนใช้งาน ทำให้ยากมากที่จะเปลี่ยน · DGX SuperPOD สำหรับ Enterprise AI',risk:'พึ่ง TSMC ผลิตชิปในไต้หวัน เสี่ยงความตึงเครียดจีน-ไต้หวัน · AMD MI300X และชิปของ Google/Amazon กำลังไล่ตาม · กฎส่งออกสหรัฐฯ จำกัดขายจีน',moat:'CUDA Ecosystem — นักพัฒนาทั่วโลกเขียน code บน CUDA มา 15 ปี เปลี่ยนไปเจ้าอื่นต้องเขียนใหม่ทั้งหมด',partner:'Microsoft, Google, Amazon, Meta · TSMC (ผลิต) · Dell, HP',cycle:'Growth Stage — AI Boom ยังอยู่ช่วงเริ่มต้น',trend:'Agentic AI, Humanoid Robot, Autonomous Vehicle, Quantum+AI',event:'GTC Conference · Earnings ทุกไตรมาส · Launch Blackwell Ultra',ceo:'Jensen Huang (เกิด 1963 ไต้หวัน) ผู้ร่วมก่อตั้ง 1993 · พา NVIDIA จากการ์ดจอสู่ผู้นำ AI มูลค่า $3T · จุดด้อย: ราคาสินค้าสูง พึ่ง TSMC'},
+  AAPL:{strength:'iPhone ครองตลาด Premium · AirPods ผู้นำ TWS · Apple Watch ครอง Smartwatch · Services (App Store, iCloud) โต +15%/ปี',risk:'ตลาด iPhone อิ่มตัว · พึ่ง Foxconn จีน เสี่ยง Trade War · Vision Pro ราคา $3,499 ตลาดเล็กมาก',moat:'Ecosystem iPhone+Mac+iPad+iCloud — ออกยากมาก ต้องเสียเงินซื้ออุปกรณ์ใหม่ทั้งหมด',partner:'TSMC (ชิป), Qualcomm (5G), Google ($18B/ปี เป็น Default Search)',cycle:'Mature Stage — iPhone อิ่มตัว แต่ Services โต',trend:'Apple Intelligence, Vision Pro 2, FinTech, Health',event:'WWDC มิถุนายน · iPhone Launch กันยายน · Earnings',ceo:'Tim Cook (1960) CEO ตั้งแต่ 2011 · ขยาย Services รายได้ $85B/ปี · จุดด้อย: ไม่มี Innovation ใหม่เท่า Jobs'},
+  TSLA:{strength:'Model Y ขายดีสุดในโลก · Supercharger 50,000+ จุด เป็นมาตรฐาน · FSD เก็บ Data จาก 6 ล้านคัน · Megapack Energy Storage',risk:'BYD จีนถูกกว่าและขายดีกว่าในหลายตลาด · Margin ลดจากตัดราคา · Musk บริหารหลายบริษัทพร้อมกัน',moat:'Supercharger Network + FSD Data + OTA Software Update',partner:'Panasonic (Battery), Samsung/LG Energy',cycle:'Growth → Mature — EV โต แต่แข่งขันสูง',trend:'FSD Robotaxi, Optimus Robot, Megapack',event:'Delivery Numbers ทุกไตรมาส · Robotaxi Launch · AI Day',ceo:'Elon Musk (1971) · ปฏิวัติ EV · จุดด้อย: Tweet ทำหุ้นผันผวน เวลาแบ่งหลายบริษัท'},
+  PLTR:{strength:'Gotham Platform ใช้โดย CIA, FBI, NSA 20+ ปี · Foundry สำหรับ Enterprise · AIP (AI Platform) โตเร็ว',risk:'รายได้รัฐบาลขึ้นกับงบประมาณ · Valuation สูง · ขยาย Commercial ช้า',moat:'ข้อมูลลับระดับชาติ + ความไว้ใจจากหน่วยงาน 20 ปี',partner:'US DoD, UK NHS, NATO · Microsoft Azure',cycle:'Growth Stage — AIP ขยายภาคเอกชนเร็ว',trend:'AI for Defense, NATO, AI Enterprise',event:'Earnings ทุกไตรมาส · สัญญา Government ใหม่',ceo:'Alex Karp (1967) ปริญญาเอกปรัชญา · สร้าง Palantir $100B+ · จุดด้อย: Compensation สูง บริหารแปลก'},
+  OKLO:{strength:'Microreactor Aurora ปลอดภัยกว่า Nuclear เดิม · Sam Altman เป็นประธาน Board · License NRC หายาก',risk:'ยังไม่มีรายได้จริง · License เต็มรูปแบบยังไม่ได้ · ใช้เวลานานสร้างโรงไฟฟ้า',moat:'License NRC + Technology 10 ปี + ความสัมพันธ์ DoE',partner:'Sam Altman/OpenAI, Idaho National Lab, DoE',cycle:'Early Stage — Pre-Revenue R&D',trend:'AI Data Center ต้องการพลังงาน · Nuclear Renaissance',event:'NRC License · LOI ลูกค้าใหม่ · DOE Grant',ceo:'Jacob DeWitte (MIT วิศวกรนิวเคลียร์) · นำ Oklo เข้า NYSE · จุดด้อย: ยังไม่เคยสร้างโรงไฟฟ้าเชิงพาณิชย์'},
+  NNE:{strength:'Microreactor ขนาดเล็กสำหรับ Remote Area และ Data Center · ZEUS Zero-Emission reactor · ODIN สำหรับอวกาศ',risk:'ยังอยู่ขั้น R&D ไม่มีรายได้ · เผาเงินทุกเดือน · ตลาดยังไม่มีผู้ใช้จริง',moat:'First Mover Portable Nuclear + ทีมวิศวกรนิวเคลียร์',partner:'DoE สหรัฐฯ, Centrus Energy, Idaho National Lab',cycle:'Early Stage — Pre-Revenue R&D',trend:'AI Data Center Power, Clean Energy, Space Nuclear',event:'DOE Grant · Partnership ใหม่ · NRC Application',ceo:'James Walker (PhD นิวเคลียร์) · นำ NNE เข้า NASDAQ · จุดด้อย: ยังไม่มีผลิตภัณฑ์เชิงพาณิชย์'},
+  NBIS:{strength:'AI Cloud ใน Europe หายาก · ทีมวิศวกร World-class จาก Yandex · GPU Cluster ขนาดใหญ่',risk:'แข่ง AWS, Azure, Google Cloud ที่ใหญ่กว่า · ยังขาดทุน · ชื่อเสียงจากรัสเซีย',moat:'AI Sovereignty Europe — EU ต้องการ Cloud ที่ไม่ใช่สหรัฐฯ',partner:'NVIDIA, Microsoft Azure, European enterprises',cycle:'Early Growth — เพิ่ง NASDAQ กำลังสร้าง Data Center',trend:'EU AI Act, AI Sovereignty, European Cloud',event:'Earnings · Data Center เปิดใหม่ · ลูกค้าใหม่',ceo:'Andrei Iancu (อดีต USPTO Director) · สร้างความน่าเชื่อถือ IP · จุดด้อย: ใหม่กับ AI Cloud'},
+  UUUU:{strength:'ผู้ผลิตยูเรเนียมใหญ่สุดในสหรัฐฯ · Rare Earth Processing แห่งเดียวในสหรัฐฯ · License เหมืองหายากมาก',risk:'ราคาหุ้นผันผวนตามราคายูเรเนียมโลก · ต้นทุนขุดสูง · นโยบาย Nuclear มีผล',moat:'License เหมืองยูเรเนียม + Rare Earth Processing ไม่มีคู่แข่งในประเทศ',partner:'DoE สหรัฐฯ, NATO Allies, โรงไฟฟ้านิวเคลียร์',cycle:'Recovery Stage — ยูเรเนียมฟื้นตัวหลัง Fukushima',trend:'Nuclear Renaissance, AI Power, US Energy Independence, Rare Earth',event:'ราคายูเรเนียมโลก · สัญญาขาย · นโยบาย Nuclear',ceo:'Mark Chalmers (ผู้เชี่ยวชาญเหมือง 30+ ปี) · ขยายสู่ Rare Earth · จุดด้อย: ขึ้นกับ Uranium Price'},
+};
+function getKB(sym){const s=sym.split(':').pop();return KB[s]||{strength:`ดูสินค้าและบริการของ ${s} จาก Annual Report`,risk:`ดูความเสี่ยงของ ${s} จาก 10-K Filing`,moat:`ยังไม่มีข้อมูล Moat ของ ${s}`,partner:`ยังไม่มีข้อมูลพันธมิตรของ ${s}`,cycle:'ดูจาก Revenue Growth Trend',trend:'ติดตามจากข่าวด้านล่าง',event:'Earnings ทุกไตรมาส',ceo:`ดูข้อมูล CEO ที่เว็บบริษัทหรือ LinkedIn`};}
+
+
+// ── Stage Analysis (Weinstein Stage Analysis) ──
+function analyzeStage(fin, price) {
+  if(!fin || !price) return null;
+  const hi52 = fin['52WeekHigh'];
+  const lo52 = fin['52WeekLow'];
+  const revG = fin['revenueGrowthTTMYoy'];
+  const roe = fin['roeTTM'];
+  const pe = fin['peBasicExclExtraTTM'] || fin['peTTM'];
+  if(!hi52 || !lo52 || !price.c) return null;
+  const range = hi52 - lo52;
+  const pos = range > 0 ? (price.c - lo52) / range : 0.5; // 0=bottom, 1=top
+  const pct52wHigh = price.c / hi52; // how close to 52W high
+  // Stage 1: Basing/Accumulation — near bottom, low momentum
+  if(pos < 0.3 && (revG == null || revG < 5)) return {stage:1, name:'Accumulation', label:'Stage 1 · Accumulation (สะสม)', cls:'stage-1', icon:'○'};
+  // Stage 2: Advance/Uptrend — price rising, strong fundamentals
+  if(pos >= 0.3 && pos < 0.75 && (revG == null || revG >= 0)) return {stage:2, name:'Advance', label:'Stage 2 · Advance (ขาขึ้น)', cls:'stage-2', icon:'↑'};
+  // Stage 3: Top/Distribution — near 52W high, possible topping
+  if(pct52wHigh >= 0.92 && pos >= 0.75) return {stage:3, name:'Top', label:'Stage 3 · Top/Distribution (แนวต้านสูง)', cls:'stage-3', icon:'◎'};
+  // Stage 4: Decline — near bottom, declining revenue
+  if(pos < 0.35 && revG != null && revG < 0) return {stage:4, name:'Decline', label:'Stage 4 · Decline (ขาลง)', cls:'stage-4', icon:'↓'};
+  // Default back to stage 2
+  return {stage:2, name:'Advance', label:'Stage 2 · Advance (ขาขึ้น)', cls:'stage-2', icon:'↑'};
+}
+
+// ── News Sentiment Analysis ──
+const POS_WORDS = ['surge','surged','surging','growth','grew','grow','buy','bull','bullish','profit','profits','gain','gains','rise','rose','risen','rally','jump','jumped','beat','beats','record','strong','upgrade','upside','positive','boost','expand','expansion'];
+const NEG_WORDS = ['fall','fell','fallen','falling','risk','risks','drop','dropped','sell','bear','bearish','debt','loss','losses','decline','declined','declining','downgrade','cut','cuts','warn','warning','crash','tumble','slump','miss','weak','negative','concern','trouble','layoff','layoffs','bankrupt'];
+
+function analyzeSentiment(headline) {
+  if(!headline) return 'neu';
+  const low = headline.toLowerCase();
+  const words = low.split(/\W+/);
+  let pos = 0, neg = 0;
+  for(const w of words) {
+    if(POS_WORDS.includes(w)) pos++;
+    if(NEG_WORDS.includes(w)) neg++;
+  }
+  if(pos > neg) return 'pos';
+  if(neg > pos) return 'neg';
+  // Also check for % up/down patterns
+  if(/\+[0-9]/.test(headline) || /up [0-9]/.test(low)) return 'pos';
+  if(/-[0-9]/.test(headline) || /down [0-9]/.test(low)) return 'neg';
+  return 'neu';
+}
+function sentimentBadge(sent) {
+  if(sent==='pos') return '<span class="nc-sentiment sent-pos">↑ Positive</span>';
+  if(sent==='neg') return '<span class="nc-sentiment sent-neg">↓ Negative</span>';
+  return '<span class="nc-sentiment sent-neu">— Neutral</span>';
+}
+// ══ RENDER STOCK PAGE ══
+async function renderAll(data,sym){
+  const w=document.getElementById('main-wrap');
+  if(!data){w.innerHTML='<div class="state"><div class="spinner"></div>กำลังโหลดข้อมูล...</div>';return;}
+  const p=data.price,prof=data.profile||{},fin=data.financials||{},news=data.news||[];
+  const mc=prof.marketCapitalization;
+  const pe=fin['peBasicExclExtraTTM']||fin['peTTM'];
+  const eps=fin['epsBasicExclExtraItemsTTM'];
+  const revG=fin['revenueGrowthTTMYoy'];
+  const div=fin['dividendYieldIndicatedAnnual'];
+  const hi52=fin['52WeekHigh'],lo52=fin['52WeekLow'];
+  const pct=p.pc?((p.c-p.pc)/p.pc*100):0,pos=pct>=0,col=pos?'var(--green)':'var(--red)';
+  // Try AI profile first if Anthropic key available
+  const staticKb=getKB(sym);
+  let kb=staticKb;
+  const displaySym=sym.split(':').pop();
+  const tvUrl=`https://www.tradingview.com/chart/?symbol=${sym}&interval=D`;
+  const dbEntry=STOCK_DB.find(x=>x.s===sym);
+  const cacheMin=Math.floor((Date.now()-data.ts)/60000);
+
+  w.innerHTML=`
+    <div class="prof-card">
+      <div class="prof-company">
+        <div class="prof-logo"><img src="https://assets.parqet.com/logos/symbol/${displaySym}" onerror="this.parentElement.innerHTML='📊'" alt="${displaySym}"></div>
+        <div style="flex:1;min-width:0">
+          <div class="prof-name">${esc(prof.name||dbEntry&&dbEntry.n||displaySym)}</div>
+          <div class="prof-sub" id="industry-th">${esc(prof.finnhubIndustry||'')} · ${esc(prof.exchange||'Market')}</div>
+        </div>
+      </div>
+      <div class="prof-desc" id="prof-desc">${esc(prof.name||displaySym)} — กำลังโหลด...</div>
+      <div id="stage-badge-wrap" style="margin-top:10px"></div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:12px;align-items:stretch">
+      <a href="${tvUrl}" target="_blank" style="display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;overflow:hidden;border:1px solid var(--border);position:relative;background:#000;flex:0 0 56%">
+        <img src="https://finviz.com/chart.ashx?t=${displaySym}&ty=c&ta=0&p=d&s=l" alt="${displaySym}" style="width:100%;height:auto;display:block" onerror="this.closest('a').style.display='none'">
+        <div style="position:absolute;bottom:6px;left:8px;background:rgba(0,0,0,.65);color:rgba(255,255,255,.9);font-size:10px;font-family:var(--mono);padding:2px 7px;border-radius:4px;pointer-events:none">${displaySym} · 1D</div>
+        <div style="position:absolute;top:6px;right:8px;background:rgba(37,99,235,.85);color:#fff;font-size:10px;padding:2px 7px;border-radius:4px;pointer-events:none">↗ TradingView</div>
+      </a>
+      <div style="flex:1;display:flex;flex-direction:column;gap:7px">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;flex:1">
+          <div style="font-size:var(--fs-xs);color:var(--faint);text-transform:uppercase;margin-bottom:3px">ราคา (Price)</div>
+          <div style="font-family:var(--mono);font-size:var(--fs-lg);color:var(--text);font-weight:500">$${p.c.toFixed(2)}</div>
+          <div style="font-family:var(--mono);font-size:var(--fs-sm);color:${col}">${pos?'+':''}${pct.toFixed(2)}%</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;flex:1">
+          <div style="font-size:var(--fs-xs);color:var(--faint);text-transform:uppercase;margin-bottom:3px">Mkt Cap (มูลค่าตลาด)</div>
+          <div style="font-family:var(--mono);font-size:var(--fs-base);color:var(--text);font-weight:500">${fmtMcap(mc?mc*1e6:null)}</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;flex:1">
+          <div style="font-size:var(--fs-xs);color:var(--faint);text-transform:uppercase;margin-bottom:3px">P/E (ราคา/กำไร) · EPS (กำไรต่อหุ้น)</div>
+          <div style="font-family:var(--mono);font-size:var(--fs-sm);color:var(--text);font-weight:500">${fv(pe,v=>v.toFixed(1)+'x')} · ${fv(eps,v=>'$'+v.toFixed(2))}</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;flex:1">
+          <div style="font-size:var(--fs-xs);color:var(--faint);text-transform:uppercase;margin-bottom:3px">Rev. Growth (รายได้เติบโต)</div>
+          <div style="font-family:var(--mono);font-size:var(--fs-base);color:${revG!=null?(revG>=0?'var(--green)':'var(--red)'):'var(--text)'};font-weight:500">${fv(revG,v=>(v>0?'+':'')+v.toFixed(1)+'%')}</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;flex:1">
+          <div style="font-size:var(--fs-xs);color:var(--faint);text-transform:uppercase;margin-bottom:3px">Dividend (ปันผล)</div>
+          <div style="font-family:var(--mono);font-size:var(--fs-base);color:var(--text);font-weight:500">${fv(div,v=>v.toFixed(2)+'%')}</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;flex:1">
+          <div style="font-size:var(--fs-xs);color:var(--faint);text-transform:uppercase;margin-bottom:3px">52W High/Low (สูง-ต่ำรอบปี)</div>
+          <div style="font-family:var(--mono);font-size:var(--fs-sm);color:var(--text);font-weight:500">${fv(hi52,v=>'$'+v.toFixed(0))} / ${fv(lo52,v=>'$'+v.toFixed(0))}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wide-box" style="position:relative">
+      <div class="wide-lbl" style="display:flex;align-items:center;gap:8px">👤 CEO & ประวัติผู้บริหาร
+        <span id="ai-badge" style="display:none;background:rgba(139,92,246,.15);color:#a78bfa;border:1px solid rgba(139,92,246,.3);border-radius:10px;font-size:10px;padding:2px 8px;font-weight:600">✦ AI Real-time</span>
+      </div>
+      <div class="wide-val" id="ceo-field">${esc(kb.ceo)}</div>
+    </div>
+    <div class="two-col">
+      <div class="wide-box"><div class="wide-lbl">✅ จุดแข็ง — Strengths & Products</div><div class="wide-val green" id="str-field">${esc(kb.strength)}</div></div>
+      <div class="wide-box"><div class="wide-lbl">⚠️ ความเสี่ยง — Business Risks</div><div class="wide-val red" id="risk-field">${esc(kb.risk)}</div></div>
+    </div>
+    <div class="wide-box"><div class="wide-lbl">🏰 คูเมือง — Moat (ทำไมคู่แข่งสู้ยาก)</div><div class="wide-val amber" id="moat-field">${esc(kb.moat)}</div></div>
+    <div class="two-col">
+      <div class="wide-box"><div class="wide-lbl">🤝 พันธมิตร — Partners</div><div class="wide-val" id="partner-field">${esc(kb.partner)}</div></div>
+      <div class="wide-box"><div class="wide-lbl">🔄 วัฎจักรธุรกิจ — Business Cycle</div><div class="wide-val" id="cycle-field">${esc(kb.cycle)}</div></div>
+    </div>
+    <div class="two-col">
+      <div class="wide-box"><div class="wide-lbl">🚀 เทรนด์อนาคต — Future Trends</div><div class="wide-val"><span id="trend-field">${esc(kb.trend)}</span></div></div>
+      <div class="wide-box"><div class="wide-lbl">📅 อีเวนต์สำคัญ — Key Events</div><div class="wide-val"><span id="event-field">${esc(kb.event)}</span></div></div>
+    </div>
+    <div class="wide-box"><div class="wide-lbl">🏆 คู่แข่งหลัก — Competitors</div><div class="wide-val" id="av-peers">กำลังโหลด...</div></div>
+
+    <div class="news-hdr" style="margin-top:8px">
+      📰 ข่าวล่าสุด · ${displaySym}
+      <button class="refresh-btn" onclick="reload('${sym}')">↻ รีเฟรช</button>
+      <span style="margin-left:auto;font-size:10px;color:var(--faint);font-family:var(--mono)">cache ${cacheMin}m</span>
+    </div>
+    ${!news.length?'<div class="state" style="height:100px">ไม่พบข่าวใน 7 วัน</div>':
+      news.map((n,i)=>`<div class="nc" id="nc-${i}">
+        <div class="nc-meta"><span class="nc-src">${esc(n.source)}</span><span class="nc-time">${timeAgo(n.datetime)}</span><span class="nc-badge">🌐 แปล...</span>${sentimentBadge(analyzeSentiment(n.headline))}</div>
+        <div class="nc-title translating" id="ti-${i}" style="color:${analyzeSentiment(n.headline)=='pos'?'var(--green)':analyzeSentiment(n.headline)=='neg'?'var(--red)':' var(--text)'}">${esc(n.headline)}</div>
+        <div class="nc-sum translating" id="su-${i}">${esc(n.summary||'')}</div>
+        <div class="nc-orig" id="or-${i}"><strong>EN:</strong> ${esc(n.headline)}</div>
+        <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap">
+          <button class="nc-toggle" onclick="toggleOrig(${i})">ดูต้นฉบับ EN</button>
+          ${n.url?`<a class="nc-link" href="${esc(n.url)}" target="_blank">อ่านต่อ →</a>`:''}
+        </div>
+      </div>`).join('')}
+    <div class="disclaimer">ข้อมูลจาก Finnhub · กราฟจาก Finviz · ไม่ใช่คำแนะนำการลงทุน · by Vovol</div>
+  `;
+
+  if(prof.finnhubIndustry)translateTH(prof.finnhubIndustry).then(th=>{const el=document.getElementById('industry-th');if(el)el.textContent=`${th} · ${prof.exchange||'Market'}`;});
+  const descEN=`${prof.name||displaySym} is a ${prof.finnhubIndustry||'company'} listed on ${prof.exchange||'US market'}. `+(pe?`P/E ${pe.toFixed(1)}x. `:'')+(revG!=null?`Revenue grew ${revG>0?'+':''}${revG.toFixed(1)}% YoY.`:'');
+  translateTH(descEN).then(th=>{const el=document.getElementById('prof-desc');if(el)el.textContent=th;});
+  // Stage badge
+  const stageData = analyzeStage(fin, p);
+  const stageBadgeWrap = document.getElementById('stage-badge-wrap');
+  if(stageBadgeWrap && stageData) {
+    stageBadgeWrap.innerHTML = `<span class="stage-badge ${stageData.cls}" onclick="openStageInfo()" title="คลิกเพื่อดูคำอธิบาย Stage Analysis">${stageData.icon} ${stageData.label} <span style="font-size:10px;opacity:.7">ℹ️</span></span>`;
+  }
+  // Fetch AI profile in background if Anthropic key available
+  if(ANT_KEY){
+    const newsHeadlines=(news||[]).map(n=>n.headline).filter(Boolean);
+    const aiKb=await fetchAIProfile(sym,prof.name,prof.finnhubIndustry,newsHeadlines);
+    if(aiKb){
+      // Update fields with AI data
+      const fields={
+        'ceo-field':aiKb.ceo,'str-field':aiKb.strength,'risk-field':aiKb.risk,
+        'moat-field':aiKb.moat,'partner-field':aiKb.partner,'cycle-field':aiKb.cycle,
+        'trend-field':aiKb.trend,'event-field':aiKb.event
+      };
+      Object.entries(fields).forEach(([id,val])=>{const el=document.getElementById(id);if(el&&val){el.textContent=val;el.dataset.aiUpdated='1';}});
+      // Add AI badge
+      const badge=document.getElementById('ai-badge');
+      if(badge){badge.style.display='inline-flex';badge.title='ข้อมูลนี้วิเคราะห์โดย Claude AI real-time';}
+    }
+  }
+  try{const r=await fetch(`https://finnhub.io/api/v1/stock/peers?symbol=${sym}&token=${API_KEY}`);const peers=await r.json();const el=document.getElementById('av-peers');if(el)el.textContent=peers&&peers.length?peers.filter(x=>x!==sym).slice(0,6).join(' · '):'—';}catch{}
+  news.forEach(async(n,i)=>{
+    try{
+      const[thT,thS]=await Promise.all([translateTH(n.headline),translateTH(n.summary||'')]);
+      const tEl=document.getElementById(`ti-${i}`),sEl=document.getElementById(`su-${i}`),badge=document.querySelector(`#nc-${i} .nc-badge`);
+      if(tEl){tEl.textContent=thT;tEl.classList.remove('translating');}
+      if(sEl){sEl.textContent=thS;sEl.classList.remove('translating');}
+      if(badge){badge.textContent='🇹🇭 ภาษาไทย';badge.style.color='var(--amber)';}
+    }catch{}
+  });
+}
+
+function toggleOrig(i){const el=document.getElementById(`or-${i}`),btn=el.nextElementSibling.querySelector('.nc-toggle');const show=el.style.display==='none'||!el.style.display;el.style.display=show?'block':'none';btn.textContent=show?'ซ่อนต้นฉบับ':'ดูต้นฉบับ EN';}
+
+async function pick(t){
+  curMode='stock';document.querySelectorAll('#tb-right .tb-btn').forEach(b=>b.classList.remove('active-mode'));
+  selected=t;renderSidebar();renderBottomNav();updateTopbar(t,cache[t]||null);
+  if(isFresh(t)){renderAll(cache[t],t);return;}
+  renderAll(null,t);
+  try{const data=await fetchAll(t);cache[t]=data;if(selected===t){updateTopbar(t,data);renderAll(data,t);renderSidebar();renderBottomNav();}}
+  catch(e){
+    if(selected===t){
+      const sym=t.split(':').pop();
+      const isThai=t.startsWith('SET:');
+      const isCrypto=t.startsWith('BINANCE:');
+      const tvUrl='https://www.tradingview.com/chart/?symbol='+t+'&interval=D';
+      const chartUrl='https://finviz.com/chart.ashx?t='+sym+'&ty=c&ta=0&p=d&s=l';
+      const msg=isThai?'หุ้นไทย (SET) ยังไม่รองรับข้อมูลเต็มจาก Finnhub free plan ดูกราฟได้จาก TradingView':
+                isCrypto?'Crypto ยังไม่รองรับจาก Finnhub free ดูกราฟได้จาก TradingView':
+                sym+' ไม่มีข้อมูลใน Finnhub';
+      document.getElementById('main-wrap').innerHTML=
+        '<div style="padding:4px">'+
+          '<div class="prof-card" style="margin-bottom:12px">'+
+            '<div class="prof-name">'+sym+'</div>'+
+            '<div class="prof-sub" style="margin-top:4px">'+(isThai?'หุ้นไทย (SET)':isCrypto?'Cryptocurrency':'')+'</div>'+
+            '<div class="prof-desc" style="margin-top:10px;color:var(--muted)">'+msg+'</div>'+
+          '</div>'+
+          '<a href="'+tvUrl+'" target="_blank" style="display:block;text-decoration:none;border-radius:12px;overflow:hidden;border:1px solid var(--border);position:relative;background:#000;margin-bottom:14px">'+
+            '<img src="'+chartUrl+'" alt="'+sym+'" style="width:100%;height:auto;display:block" onerror="this.closest(\'a\').innerHTML=\'<div style=padding:20px;text-align:center;color:var(--muted)>ไม่พบกราฟ</div>\'">'+
+            '<div style="position:absolute;bottom:6px;left:8px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-family:var(--mono);padding:2px 7px;border-radius:4px">'+sym+' · 1D</div>'+
+            '<div style="position:absolute;top:6px;right:8px;background:rgba(37,99,235,.85);color:#fff;font-size:10px;padding:2px 7px;border-radius:4px">↗ TradingView</div>'+
+          '</a>'+
+          '<a href="'+tvUrl+'" target="_blank" class="s-btn" style="display:block;text-align:center;text-decoration:none">เปิดดูบน TradingView →</a>'+
+        '</div>';
+    }
+  }
+}
+async function reload(t){delete cache[t];await pick(t);}
+
+// ══ EARNINGS CALENDAR ══
+async function renderEarnings(){
+  selected=null;renderSidebar();renderBottomNav();updateTopbar(null,null);
+  const w=document.getElementById('main-wrap');
+  w.innerHTML='<div class="state"><div class="spinner"></div>โหลด Earnings Calendar...</div>';
+  const syms=tickers.filter(t=>!t.includes(':')).slice(0,10);
+  if(!syms.length){w.innerHTML='<div class="state">เพิ่มหุ้นใน Watchlist เพื่อดู Earnings Calendar</div>';return;}
+  const from=new Date().toISOString().slice(0,10);
+  const to=new Date(Date.now()+90*86400000).toISOString().slice(0,10);
+  let allEarnings=[];
+  await Promise.all(syms.map(async sym=>{
+    try{
+      const r=await fetch(`https://finnhub.io/api/v1/calendar/earnings?symbol=${sym}&from=${from}&to=${to}&token=${API_KEY}`);
+      const d=await r.json();
+      if(d.earningsCalendar)allEarnings.push(...d.earningsCalendar.map(e=>({...e,sym})));
+    }catch{}
+  }));
+  allEarnings.sort((a,b)=>a.date.localeCompare(b.date));
+  if(!allEarnings.length){w.innerHTML='<div class="state">ไม่พบ Earnings ใน 90 วันข้างหน้า<br>สำหรับหุ้นใน Watchlist</div>';return;}
+  w.innerHTML=`
+    <div class="news-hdr">📅 Earnings Calendar — 90 วันข้างหน้า</div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:12px">
+      <table class="screener-table" style="width:100%">
+        <thead><tr>
+          <th>วันที่</th><th>หุ้น</th><th>EPS คาด</th><th>EPS จริง</th><th>ช่วงเวลา</th>
+        </tr></thead>
+        <tbody>
+          ${allEarnings.map(e=>`<tr onclick="pick('${e.sym}')">
+            <td class="mono">${e.date}</td>
+            <td><strong style="color:var(--amber);font-family:var(--mono)">${e.sym}</strong></td>
+            <td class="mono">${e.epsEstimate!=null?'$'+parseFloat(e.epsEstimate).toFixed(2):'—'}</td>
+            <td class="mono" style="color:${e.epsActual!=null?(e.epsActual>=0?'var(--green)':'var(--red)'):'var(--muted)'}">${e.epsActual!=null?'$'+parseFloat(e.epsActual).toFixed(2):'—'}</td>
+            <td style="color:var(--muted)">${e.hour==='bmo'?'ก่อนตลาดเปิด':e.hour==='amc'?'หลังตลาดปิด':'ระหว่างวัน'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="disclaimer">ข้อมูลจาก Finnhub · คลิกที่แถวเพื่อดูโปรไฟล์หุ้น</div>
+  `;
+}
+
+// ══ SCREENER ══
+const SCREENER_STOCKS=[
+  // Mega Cap Tech
+  'NVDA','AAPL','MSFT','GOOGL','AMZN','META','TSLA','AVGO','TSM','ASML',
+  // Tech
+  'AMD','QCOM','ARM','MU','INTC','AMAT','LRCX','KLAC','MRVL','SMCI',
+  'CRM','ORCL','SAP','NOW','SNOW','DDOG','NET','CRWD','ZS','PANW',
+  'SHOP','UBER','ABNB','LYFT','DASH','RBLX','U','PINS','SNAP','HOOD',
+  // Semiconductors
+  'TXN','ADI','NXPI','MCHP','ON','SWKS','QRVO','MPWR','WOLF','AEHR',
+  // AI/Cloud
+  'PLTR','AI','BBAI','SOUN','IREN','CORZ','HUT','MARA','RIOT',
+  // Growth/Innovation
+  'COIN','MSTR','RKLB','ASTS','LUNR','IONQ','RGTI','QUBT','ARQQ',
+  'NBIS','OKLO','NNE','UUUU','SMR','LEU','CCJ','UEC',
+  // Healthcare/Biotech
+  'LLY','JNJ','UNH','PFE','MRNA','BNTX','ABBV','AMGN','GILD','REGN',
+  'VRTX','ISRG','BSX','EW','DXCM','PODD','HOLX','TDOC','ACAD',
+  // Finance
+  'JPM','BAC','GS','MS','WFC','C','BLK','SCHW','V','MA','PYPL','SQ',
+  'AXP','COF','DFS','ALLY','LC','SOFI','AFRM','UPST',
+  // Consumer
+  'AMZN','WMT','COST','TGT','HD','LOW','NKE','LULU','DECK','ONON',
+  'MCD','SBUX','CMG','DPZ','YUM','QSR','DNUT',
+  // Media/Entertainment
+  'NFLX','DIS','PARA','WBD','SPOT','RBLX','EA','TTWO','ATVI',
+  // Energy
+  'XOM','CVX','COP','SLB','HAL','PSX','VLO','MPC','OXY','DVN',
+  'NEE','AES','CEG','VST','NRG','ETR','PCG',
+  // EV/Auto
+  'TSLA','RIVN','LCID','NIO','LI','XPEV','GM','F','STLA',
+  // Industrial/Defense
+  'RTX','LMT','NOC','GD','BA','HON','MMM','GE','CAT','DE',
+  // Materials/Mining
+  'NEM','GOLD','AEM','WPM','RGLD','FCX','SCCO','AA','CLF',
+  // Real Estate/REITs
+  'AMT','PLD','EQIX','CCI','SPG','O','VICI',
+  // Consumer Staples
+  'PG','KO','PEP','MDLZ','GIS','K','CPB','MKC',
+  // S&P 500 additions
+  'MSCI','MCO','SPGI','ICE','CME','CBOE','NDAQ',
+  'BRK.B','AIG','MET','PRU','AFL','ALL','TRV',
+  'GOOG','GOOGL','META','SNAP','TWTR','PINS',
+  // International ADRs
+  'BABA','JD','PDD','BIDU','TCOM','SE','GRAB','GOTO',
+  'SONY','TM','HMC','7203','SHOP','TD','RY','BMO',
+  // ETFs (for comparison)
+  'SPY','QQQ','IWM','VTI','GLD','SLV','USO',
+];
+async function renderScreener(){
+  selected=null;renderSidebar();renderBottomNav();updateTopbar(null,null);
+  const w=document.getElementById('main-wrap');
+  w.innerHTML=`
+    <div class="news-hdr">🔍 Screener — กรองหุ้น</div>
+    <div class="screener-filters">
+      <div class="filter-row">
+        <div class="filter-box"><label>Mkt Cap (มูลค่าตลาด)</label>
+          <select class="filter-sel" id="f-mcap">
+            <option value="all">ทั้งหมด</option>
+            <option value="mega">Mega ($200B+)</option>
+            <option value="large">Large ($10B-$200B)</option>
+            <option value="mid">Mid ($2B-$10B)</option>
+            <option value="small">Small (ต่ำกว่า $2B)</option>
+          </select>
+        </div>
+        <div class="filter-box"><label>P/E Ratio (ราคา/กำไร)</label>
+          <select class="filter-sel" id="f-pe">
+            <option value="all">ทั้งหมด</option>
+            <option value="low">ต่ำ (ต่ำกว่า 15x)</option>
+            <option value="mid">กลาง (15-40x)</option>
+            <option value="high">สูง (40-100x)</option>
+            <option value="veryhigh">สูงมาก (100x+)</option>
+          </select>
+        </div>
+        <div class="filter-box"><label>Revenue Growth (รายได้เติบโต)</label>
+          <select class="filter-sel" id="f-rev">
+            <option value="all">ทั้งหมด</option>
+            <option value="high">สูง (20%+)</option>
+            <option value="mid">กลาง (5-20%)</option>
+            <option value="low">ต่ำ (0-5%)</option>
+            <option value="neg">ติดลบ</option>
+          </select>
+        </div>
+      </div>
+      <button class="filter-btn" onclick="runScreener()">🔍 กรองเลย</button>
+    </div>
+    <div id="screener-results"><div class="state" style="height:120px">กดปุ่ม "กรองเลย" เพื่อเริ่มค้นหา</div></div>
+  `;
+}
+
+async function runScreener(){
+  const mcap=document.getElementById('f-mcap').value;
+  const pe=document.getElementById('f-pe').value;
+  const rev=document.getElementById('f-rev').value;
+  const el=document.getElementById('screener-results');
+  const total=SCREENER_STOCKS.length;
+  el.innerHTML=`<div class="state"><div class="spinner"></div>กำลังดึงข้อมูล ${total} หุ้น...<div class="ld-txt" id="screener-progress">0 / ${total}</div></div>`;
+  const results=[];
+  let done=0;
+  // Batch 30 at a time to avoid rate limit
+  const BATCH=30;
+  for(let b=0;b<SCREENER_STOCKS.length;b+=BATCH){
+    const batch=SCREENER_STOCKS.slice(b,b+BATCH);
+    await Promise.all(batch.map(async sym=>{
+    try{
+      const [qr,mr]=await Promise.all([
+        fetch(`https://finnhub.io/api/v1/quote?symbol=${sym}&token=${API_KEY}`),
+        fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${sym}&metric=all&token=${API_KEY}`)
+      ]);
+      const [q,m]=await Promise.all([qr.json(),mr.json()]);
+      const fin=m.metric||{};
+      const mc=fin['marketCapitalization'];
+      const peVal=fin['peBasicExclExtraTTM']||fin['peTTM'];
+      const revVal=fin['revenueGrowthTTMYoy'];
+      // Filter
+      if(mcap!=='all'){
+        const mcB=mc?mc/1000:0;
+        if(mcap==='mega'&&mcB<200)return;
+        if(mcap==='large'&&(mcB<10||mcB>=200))return;
+        if(mcap==='mid'&&(mcB<2||mcB>=10))return;
+        if(mcap==='small'&&mcB>=2)return;
+      }
+      if(pe!=='all'&&peVal!=null){
+        if(pe==='low'&&peVal>=15)return;
+        if(pe==='mid'&&(peVal<15||peVal>=40))return;
+        if(pe==='high'&&(peVal<40||peVal>=100))return;
+        if(pe==='veryhigh'&&peVal<100)return;
+      }
+      if(rev!=='all'&&revVal!=null){
+        if(rev==='high'&&revVal<20)return;
+        if(rev==='mid'&&(revVal<5||revVal>=20))return;
+        if(rev==='low'&&(revVal<0||revVal>=5))return;
+        if(rev==='neg'&&revVal>=0)return;
+      }
+      results.push({sym,price:q.c,pct:q.pc?((q.c-q.pc)/q.pc*100):null,mc,pe:peVal,rev:revVal});
+      }catch{}
+      done++;
+      const prog=document.getElementById('screener-progress');
+      if(prog)prog.textContent=done+' / '+total;
+    }));
+    if(b+BATCH<SCREENER_STOCKS.length) await new Promise(r=>setTimeout(r,1100)); // rate limit pause
+  }
+  if(!results.length){el.innerHTML='<div class="state" style="height:100px">ไม่พบหุ้นที่ตรงเงื่อนไข</div>';return;}
+  results.sort((a,b)=>(b.mc||0)-(a.mc||0));
+  el.innerHTML=`
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+      <table class="screener-table" style="width:100%">
+        <thead><tr><th>หุ้น</th><th>ราคา</th><th>เปลี่ยน</th><th>Mkt Cap</th><th>P/E</th><th>Rev. Growth</th></tr></thead>
+        <tbody>
+          ${results.map(r=>`<tr onclick="pick('${r.sym}')">
+            <td><strong style="color:var(--amber);font-family:var(--mono)">${r.sym}</strong></td>
+            <td class="mono">$${r.price?r.price.toFixed(2):'—'}</td>
+            <td class="mono" style="color:${r.pct!=null?(r.pct>=0?'var(--green)':'var(--red)'):'var(--muted)'}">${r.pct!=null?(r.pct>=0?'+':'')+r.pct.toFixed(2)+'%':'—'}</td>
+            <td class="mono">${fmtMcap(r.mc?r.mc*1e6:null)}</td>
+            <td class="mono">${r.pe!=null?r.pe.toFixed(1)+'x':'—'}</td>
+            <td class="mono" style="color:${r.rev!=null?(r.rev>=0?'var(--green)':'var(--red)'):'var(--muted)'}">${r.rev!=null?(r.rev>=0?'+':'')+r.rev.toFixed(1)+'%':'—'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="disclaimer">พบ ${results.length} หุ้น · คลิกที่แถวเพื่อดูโปรไฟล์ · ข้อมูลจาก Finnhub</div>
+  `;
+}
+
+// ══ COMPARE MODE ══
+function renderCompare(){
+  selected=null;renderSidebar();renderBottomNav();updateTopbar(null,null);
+  if(!compareList.length)compareList=tickers.filter(t=>!t.includes(':')).slice(0,2);
+  showCompareUI();
+}
+
+function showCompareUI(){
+  const w=document.getElementById('main-wrap');
+  w.innerHTML=`
+    <div class="news-hdr">⇄ Compare — เปรียบเทียบหุ้น (สูงสุด 4 ตัว)</div>
+    <div class="compare-header" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+      ${compareList.map(t=>`<div class="compare-sym-btn">${t.split(':').pop()} <span class="rm" onclick="removeCompare('${t}');renderCompare()">×</span></div>`).join('')}
+      ${compareList.length<4?`<button class="add-compare-btn" onclick="promptAddCompare()">+ เพิ่มหุ้น</button>`:''}
+    </div>
+    <div id="compare-grid">
+      <div class="state" style="height:120px"><div class="spinner"></div>กำลังโหลดข้อมูล...</div>
+    </div>
+  `;
+  loadCompareData();
+}
+
+function removeCompare(t){compareList=compareList.filter(x=>x!==t);}
+function promptAddCompare(){
+  const sym=prompt('พิมพ์ชื่อย่อหุ้น เช่น AAPL');
+  if(sym&&sym.trim()){const s=sym.trim().toUpperCase();if(!compareList.includes(s)&&compareList.length<4){compareList.push(s);showCompareUI();}}
+}
+
+function winColor(vals, idx, higherBetter=true){
+  // returns 'var(--green)' for winner, '' for others, only if valid numbers
+  const nums = vals.map(v=>typeof v==='number'&&!isNaN(v)?v:null);
+  const valid = nums.filter(v=>v!==null);
+  if(valid.length<2||nums[idx]===null) return '';
+  const best = higherBetter?Math.max(...valid):Math.min(...valid);
+  return nums[idx]===best?'var(--green)':'';
+}
+
+async function loadCompareData(){
+  const grid=document.getElementById('compare-grid');
+  if(!grid||!compareList.length)return;
+  const results=await Promise.all(compareList.map(async sym=>{
+    try{
+      const [qr,mr,pr]=await Promise.all([
+        fetch(`https://finnhub.io/api/v1/quote?symbol=${sym}&token=${API_KEY}`),
+        fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${sym}&metric=all&token=${API_KEY}`),
+        fetch(`https://finnhub.io/api/v1/stock/profile2?symbol=${sym}&token=${API_KEY}`)
+      ]);
+      const [q,m,p]=await Promise.all([qr.json(),mr.json(),pr.json()]);
+      return{sym,q:q||{},fin:(m&&m.metric)||{},prof:p||{}};
+    }catch{return{sym,q:{},fin:{},prof:{}};}
+  }));
+
+  // Extract values for winner comparison
+  const prices   = results.map(r=>r.q.c||null);
+  const mcaps    = results.map(r=>r.prof.marketCapitalization||null);
+  const pes      = results.map(r=>r.fin['peBasicExclExtraTTM']||r.fin['peTTM']||null);
+  const epss     = results.map(r=>r.fin['epsBasicExclExtraItemsTTM']||null);
+  const revGs    = results.map(r=>r.fin['revenueGrowthTTMYoy']||null);
+  const divs     = results.map(r=>r.fin['dividendYieldIndicatedAnnual']||null);
+  const roes     = results.map(r=>r.fin['roeTTM']||null);
+  const hi52s    = results.map(r=>r.fin['52WeekHigh']||null);
+  const lo52s    = results.map(r=>r.fin['52WeekLow']||null);
+
+  const cols=Math.max(1,Math.min(4,results.length));
+  // Build scrollable compare table
+  grid.innerHTML=`<div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+    <div style="display:grid;grid-template-columns:repeat(${cols},minmax(220px,1fr));gap:12px;min-width:${cols*220}px">
+    ${results.map(({sym,q,fin,prof},i)=>{
+      const pct=q.pc&&q.c?((q.c-q.pc)/q.pc*100):null;
+      const mc=prof.marketCapitalization;
+      const pe=fin['peBasicExclExtraTTM']||fin['peTTM'];
+      const eps=fin['epsBasicExclExtraItemsTTM'];
+      const revG=fin['revenueGrowthTTMYoy'];
+      const div2=fin['dividendYieldIndicatedAnnual'];
+      const roe=fin['roeTTM'];
+      const hi52=fin['52WeekHigh'],lo52=fin['52WeekLow'];
+      const stageData=analyzeStage(fin,q);
+      const tvUrl='https://www.tradingview.com/chart/?symbol='+sym+'&interval=D';
+      const chartUrl='https://finviz.com/chart.ashx?t='+sym+'&ty=c&ta=0&p=d&s=l';
+      const kb=getKB(sym);
+      return `<div class="compare-col">
+        <!-- Header -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <div class="prof-logo" style="width:36px;height:36px;font-size:16px"><img src="https://assets.parqet.com/logos/symbol/${sym}" onerror="this.parentElement.innerHTML='📊'" alt="${sym}"></div>
+          <div>
+            <div class="compare-col-sym" onclick="pick('${sym}')" style="cursor:pointer;font-size:var(--fs-lg)">${sym} ↗</div>
+            <div class="compare-col-name" style="font-size:11px">${esc(prof.name||sym)}</div>
+          </div>
+        </div>
+        <!-- Stage -->
+        ${stageData?`<div class="stage-badge ${stageData.cls}" style="margin-bottom:10px;font-size:12px" onclick="openStageInfo()">${stageData.icon} ${stageData.label}</div>`:''}
+        <!-- Chart -->
+        <a href="${tvUrl}" target="_blank" style="display:block;text-decoration:none;border-radius:8px;overflow:hidden;border:1px solid var(--border);position:relative;background:#000;margin-bottom:10px">
+          <img src="${chartUrl}" alt="${sym}" style="width:100%;height:auto;display:block" onerror="this.closest('a').style.display='none'">
+          <div style="position:absolute;top:5px;right:6px;background:rgba(37,99,235,.85);color:#fff;font-size:10px;padding:1px 6px;border-radius:4px">↗ TV</div>
+        </a>
+        <!-- Financial metrics -->
+        <div style="font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">ข้อมูลการเงิน</div>
+        ${[
+          {l:'ราคา (Price)',v:q.c?'$'+q.c.toFixed(2):'—',w:winColor(prices,i,false)},
+          {l:'เปลี่ยน (Change)',v:pct!=null?(pct>=0?'+':'')+pct.toFixed(2)+'%':'—',c:pct!=null?(pct>=0?'var(--green)':'var(--red)'):'',w:winColor(pct!=null?results.map(r=>r.q.pc&&r.q.c?((r.q.c-r.q.pc)/r.q.pc*100):null):[]  ,i,true)},
+          {l:'Mkt Cap (มูลค่าตลาด)',v:fmtMcap(mc?mc*1e6:null),w:winColor(mcaps,i,true)},
+          {l:'P/E (ราคา/กำไร)',v:pe!=null?pe.toFixed(1)+'x':'—',w:winColor(pes,i,false)},
+          {l:'EPS (กำไรต่อหุ้น)',v:eps!=null?'$'+eps.toFixed(2):'—',w:winColor(epss,i,true)},
+          {l:'Rev. Growth (รายได้เติบโต)',v:revG!=null?(revG>=0?'+':'')+revG.toFixed(1)+'%':'—',c:revG!=null?(revG>=0?'var(--green)':'var(--red)'):'',w:winColor(revGs,i,true)},
+          {l:'Dividend (ปันผล)',v:div2!=null?div2.toFixed(2)+'%':'—',w:winColor(divs,i,true)},
+          {l:'52W High',v:hi52?'$'+hi52.toFixed(0):'—',w:''},
+          {l:'52W Low',v:lo52?'$'+lo52.toFixed(0):'—',w:''},
+          {l:'ROE',v:roe!=null?roe.toFixed(1)+'%':'—',w:winColor(roes,i,true)},
+        ].map(r=>`<div class="compare-row">
+          <span class="compare-row-lbl">${r.l}</span>
+          <span class="compare-row-val" style="color:${r.w||r.c||'var(--text)'};font-weight:${r.w?'700':'400'}">
+            ${r.w?'🏆 ':''}${r.v}
+          </span>
+        </div>`).join('')}
+        <!-- Profile info -->
+        <div style="font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px">ข้อมูลธุรกิจ</div>
+        ${[
+          {l:'👤 CEO',v:kb.ceo.split('·')[0]},
+          {l:'✅ จุดแข็ง',v:kb.strength,c:'var(--green)'},
+          {l:'⚠️ ความเสี่ยง',v:kb.risk,c:'var(--red)'},
+          {l:'🏰 คูเมือง',v:kb.moat,c:'var(--amber)'},
+          {l:'🔄 วัฎจักร',v:kb.cycle},
+          {l:'🚀 เทรนด์',v:kb.trend},
+        ].map(r=>`<div style="padding:7px 0;border-bottom:1px solid var(--border)">
+          <div style="font-size:10px;color:var(--faint);margin-bottom:3px">${r.l}</div>
+          <div style="font-size:12px;color:${r.c||'var(--muted)'};line-height:1.55">${esc(r.v)}</div>
+        </div>`).join('')}
+      </div>`;
+    }).join('')}
+    </div></div>
+    <div class="disclaimer" style="margin-top:14px">🏆 = ดีกว่า · ข้อมูลจาก Finnhub · ไม่ใช่คำแนะนำการลงทุน</div>`;
+}
+</script>
+
+<!-- Stage Analysis Info Modal -->
+<div id="modal-stage" class="overlay" onclick="if(event.target===this)closeStageInfo()">
+  <div class="modal" style="max-width:560px">
+    <button class="modal-x" onclick="closeStageInfo()">×</button>
+    <h2>📊 Stage Analysis — วิเคราะห์ช่วงราคาหุ้น</h2>
+    <p style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:18px">หลักการของ Stan Weinstein — แบ่งวัฎจักรหุ้นออกเป็น 4 Stage เพื่อระบุจังหวะซื้อขายที่เหมาะสม</p>
+
+    <!-- Stage 1 -->
+    <div style="background:rgba(107,114,128,.08);border:1.5px solid rgba(107,114,128,.3);border-radius:12px;padding:14px 16px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="background:rgba(107,114,128,.2);color:#9ca3af;border-radius:20px;padding:4px 14px;font-size:var(--fs-sm);font-weight:700">○ Stage 1</span>
+        <span style="font-size:var(--fs-base);font-weight:600;color:var(--text)">Accumulation Phase — ระยะสะสม</span>
+      </div>
+      <p style="font-size:var(--fs-sm);color:var(--muted);line-height:1.75">ราคาหุ้นเคลื่อนไหวแบบแบนราบหลังจากขาลงยาว Smart Money เริ่มสะสมอย่างเงียบๆ <strong style="color:var(--text)">จังหวะ: เฝ้าดู ยังไม่เข้าซื้อ</strong> รอสัญญาณ Breakout จาก Stage 1 → 2</p>
+      <div style="font-size:11px;color:#6b7280;margin-top:6px">Characteristics: Low volume · Flat price action · Institutions accumulating quietly</div>
+    </div>
+
+    <!-- Stage 2 -->
+    <div style="background:rgba(34,197,94,.07);border:1.5px solid rgba(34,197,94,.3);border-radius:12px;padding:14px 16px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="background:rgba(34,197,94,.15);color:#4ade80;border-radius:20px;padding:4px 14px;font-size:var(--fs-sm);font-weight:700">↑ Stage 2</span>
+        <span style="font-size:var(--fs-base);font-weight:600;color:var(--text)">Advance Phase — ระยะขาขึ้น</span>
+      </div>
+      <p style="font-size:var(--fs-sm);color:var(--muted);line-height:1.75">ราคาทะลุ Resistance ขึ้นมา Volume เพิ่มขึ้น เทรนด์ขาขึ้นชัดเจน <strong style="color:#4ade80">จังหวะ: ช่วงที่ดีที่สุดในการซื้อ</strong> โอกาสทำกำไรสูงสุด</p>
+      <div style="font-size:11px;color:#6b7280;margin-top:6px">Characteristics: Higher highs & higher lows · Rising volume · Price above MA200</div>
+    </div>
+
+    <!-- Stage 3 -->
+    <div style="background:rgba(245,158,11,.07);border:1.5px solid rgba(245,158,11,.3);border-radius:12px;padding:14px 16px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="background:rgba(245,158,11,.15);color:#fbbf24;border-radius:20px;padding:4px 14px;font-size:var(--fs-sm);font-weight:700">◎ Stage 3</span>
+        <span style="font-size:var(--fs-base);font-weight:600;color:var(--text)">Top/Distribution — ระยะแจกของ</span>
+      </div>
+      <p style="font-size:var(--fs-sm);color:var(--muted);line-height:1.75">ราคาอยู่ใกล้จุดสูงสุด Smart Money เริ่มขายออก Volume ผันผวน <strong style="color:#fbbf24">จังหวะ: ระวัง! ลด Position หรือ Take Profit</strong></p>
+      <div style="font-size:11px;color:#6b7280;margin-top:6px">Characteristics: Price near 52W high · Erratic volume · Distribution signs</div>
+    </div>
+
+    <!-- Stage 4 -->
+    <div style="background:rgba(239,68,68,.07);border:1.5px solid rgba(239,68,68,.3);border-radius:12px;padding:14px 16px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="background:rgba(239,68,68,.15);color:#f87171;border-radius:20px;padding:4px 14px;font-size:var(--fs-sm);font-weight:700">↓ Stage 4</span>
+        <span style="font-size:var(--fs-base);font-weight:600;color:var(--text)">Decline Phase — ระยะขาลง</span>
+      </div>
+      <p style="font-size:var(--fs-sm);color:var(--muted);line-height:1.75">ราคาทะลุ Support ลง Volume เพิ่มในวันลง <strong style="color:#f87171">จังหวะ: ห้ามซื้อ! หากถืออยู่ให้พิจารณา Stop Loss</strong></p>
+      <div style="font-size:11px;color:#6b7280;margin-top:6px">Characteristics: Lower lows · Price below MA200 · Declining fundamentals</div>
+    </div>
+
+    <div style="background:var(--bg3);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.7">
+      ⚠️ Stage ที่แสดงนี้คำนวณจาก 52-Week High/Low และ Revenue Growth เป็นการประมาณการเบื้องต้นเท่านั้น ไม่ใช่คำแนะนำการลงทุน ควรวิเคราะห์ร่วมกับ Technical Analysis จริงก่อนตัดสินใจ
+    </div>
+  </div>
+</div>
+</body>
+</html>
